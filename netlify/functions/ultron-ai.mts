@@ -1,17 +1,18 @@
+
 export default async (req: Request) => {
   if (req.method !== "POST") {
-    return new Response("Method not allowed", {
-      status: 405
-    });
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
   }
 
   try {
     const apiKey = process.env.GEMINI_API_KEY;
 
-
     if (!apiKey) {
       return Response.json(
-        { error: "Gemini API key is not configured." },
+        { error: "Gemini API key is missing." },
         { status: 500 }
       );
     }
@@ -21,10 +22,29 @@ export default async (req: Request) => {
 
     if (!message || typeof message !== "string") {
       return Response.json(
-        { error: "Please provide a message." },
+        { error: "Message is required." },
         { status: 400 }
       );
     }
+
+    const previous = Array.isArray(body.history)
+      ? body.history.slice(-20)
+      : [];
+
+    const contents = previous
+      .filter((item: any) =>
+        (item.role === "user" || item.role === "model") &&
+        typeof item.text === "string"
+      )
+      .map((item: any) => ({
+        role: item.role,
+        parts: [{ text: item.text.slice(0, 10000) }]
+      }));
+
+    contents.push({
+      role: "user",
+      parts: [{ text: message.slice(0, 10000) }]
+    });
 
     const result = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
@@ -37,13 +57,14 @@ export default async (req: Request) => {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are ULTRON VP, an intelligent, helpful personal AI assistant created by Vinant. Give accurate, clear and useful answers. Never pretend to have performed actions you cannot perform."
+              text: "You are ULTRON VP, an intelligent personal AI assistant created by Vinant. Remember the conversation context provided. Give accurate, helpful answers. Never claim to perform actions you cannot perform."
             }]
           },
-          contents: [{
-            role: "user",
-            parts: [{ text: message }]
-          }]
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
@@ -57,10 +78,9 @@ export default async (req: Request) => {
       );
     }
 
-    const reply =
-      data.candidates?.[0]?.content?.parts
-        ?.map((part: { text?: string }) => part.text || "")
-        .join("") || "I could not generate a response.";
+    const reply = data.candidates?.[0]?.content?.parts
+      ?.map((part: any) => part.text || "")
+      .join("") || "I could not generate a response.";
 
     return Response.json({ reply });
 
@@ -68,7 +88,7 @@ export default async (req: Request) => {
     console.error("ULTRON AI error:", error);
 
     return Response.json(
-      { error: "ULTRON AI service is temporarily unavailable." },
+      { error: "ULTRON service is temporarily unavailable." },
       { status: 500 }
     );
   }
