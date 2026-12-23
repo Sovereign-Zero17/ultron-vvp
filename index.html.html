@@ -1394,6 +1394,28 @@
     setTimeout(() => {
       addMessage('ai', 'ULTRON interface initialized. Telemetry nominal. Tap the glowing core or microphone to speak, or enter a command below.');
     }, 350);
-  </script>
+async function askUltron(message) {
+  try {
+    const response = await fetch('/.netlify/functions/ultron-ai', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ message })
+    });
+
+    if (!response.ok) {
+      throw new Error('AI connection failed: ' + response.status);
+    }
+
+    const data = await response.json();
+
+    return data.reply || data.text ||
+      data.response || 'ULTRON received your request.';
+  } catch (error) {
+    console.error('ULTRON:', error);
+    return 'ULTRON connection error. Please try again.';
+  }
+}  </script>
 </body>
 </html>
