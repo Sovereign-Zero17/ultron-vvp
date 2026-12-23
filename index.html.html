@@ -1316,8 +1316,10 @@
       const reply = await askUltron(prompt);
       playChime('reply');
       addMessage('ai', reply);
-      speakText(reply);
-    let ultronHistory = [];
+    speakText(reply);
+    }
+
+let ultronHistory = [];
 
 async function askUltron(message) {
   try {
@@ -1350,9 +1352,11 @@ async function askUltron(message) {
     console.error('ULTRON:', error);
     return 'ULTRON connection error. Please try again.';
   }
-    // =========================================================
-    // EVENT BINDINGS
-    // =========================================================
+} // THIS CLOSING BRACE IS IMPORTANT
+
+// =========================================================
+// EVENT BINDINGS
+// =========================================================
     els.sendBtn.addEventListener('click', () => {
       ensureAudioCtx();
       const val = els.textInput.value.trim();
