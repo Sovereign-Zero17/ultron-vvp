@@ -1308,7 +1308,7 @@
       return `Directive received: "${prompt}". Local neural core processed your request. Link an external API key in Settings anytime to unlock unrestricted generative intelligence.`;
     }
 
-    async function handleUserPrompt(prompt) {
+     {
       if (!prompt.trim()) return;
       addMessage('user', prompt);
       setMode('PROCESSING');
