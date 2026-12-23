@@ -1313,11 +1313,11 @@
       addMessage('user', prompt);
       setMode('PROCESSING');
 
-      const reply = await generateUltronReply(prompt);
+      const reply = await askUltron(prompt);
       playChime('reply');
       addMessage('ai', reply);
       speakText(reply);
-    }
+    }async function generateUltronReply
 
     // =========================================================
     // EVENT BINDINGS
