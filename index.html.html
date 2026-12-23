@@ -1317,8 +1317,7 @@
       playChime('reply');
       addMessage('ai', reply);
       speakText(reply);
-    }
-let ultronHistory = [];
+    let ultronHistory = [];
 
 async function askUltron(message) {
   try {
@@ -1351,9 +1350,6 @@ async function askUltron(message) {
     console.error('ULTRON:', error);
     return 'ULTRON connection error. Please try again.';
   }
-}
-{
-
     // =========================================================
     // EVENT BINDINGS
     // =========================================================
