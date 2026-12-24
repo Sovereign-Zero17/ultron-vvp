@@ -151,6 +151,23 @@ body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
 .right-card:last-child{grid-column:1/-1}.toolbtn{font-size:9px;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+/* GAMING PAGE LAUNCH BUTTON */
+#ultronGamingButton{
+ position:fixed;
+ right:14px;
+ bottom:18px;
+ z-index:99999;
+ padding:14px 17px;
+ border:1px solid #00dfff;
+ border-radius:13px;
+ background:linear-gradient(120deg,#063b59,#07172d);
+ color:#eaffff;
+ text-decoration:none;
+ font:bold 12px Arial,sans-serif;
+ letter-spacing:1px;
+ box-shadow:0 0 18px #00bfff88;
+}
+#ultronGamingButton:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -263,6 +280,9 @@ body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
 <div class="footer">ULTRON VP · INTELLIGENCE BEYOND LIMITS</div>
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- GAMING & LIVE CONTROL PAGE LINK -->
+<a href="/gaming.html" id="ultronGamingButton">⚡ GAMING & LIVE CONTROL</a>
 
 <script>
 "use strict";
