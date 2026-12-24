@@ -1,219 +1,731 @@
+
+
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07111f">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta name="theme-color" content="#030b19">
+
 <title>ULTRON VP</title>
+
 <style>
-:root{color-scheme:dark;--bg:#07111f;--line:#1d3850;--cyan:#45e5f5;--muted:#9bb2c7}
+
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#102b40,#07111f 55%);color:#eaf7ff;font:15px system-ui,sans-serif;min-height:100vh}
-main{max-width:900px;margin:auto;padding:20px 14px 40px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-h1{font-size:25px;letter-spacing:3px;margin:0;color:var(--cyan)}
-.sub{font-size:11px;color:var(--muted);letter-spacing:2px}
-.status{font-size:11px;color:#8de8bc;border:1px solid #245d4c;border-radius:30px;padding:7px 10px}
-.panel{background:#0c1928dd;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 15px 45px #0005}
-#chat{height:min(54vh,560px);min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 14px}
-.msg{max-width:90%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.user{align-self:flex-end;background:#123c50;border:1px solid #21647a}
-.ai{align-self:flex-start;background:#132337;border:1px solid #23415b}
-.msg img{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:8px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-button,.filelabel{border:1px solid #2c536c;background:#10283b;color:#eaf7ff;padding:10px 13px;border-radius:11px;font-weight:600;cursor:pointer}
-button.primary{background:#0d6577;border-color:#28b6ca}
-button:disabled{opacity:.5;cursor:wait}
-#prompt{width:100%;min-height:78px;resize:vertical;background:#071321;color:#fff;border:1px solid #31516a;border-radius:12px;padding:12px;font:inherit}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.actions button{flex:1}
-#preview{display:none;max-width:160px;max-height:130px;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
-.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
-.hidden{display:none}
+
+:root{--bg:#020817;--panel:#07172b;--line:#123b5c;--cyan:#35d9ff;--blue:#1679e9;--text:#eaf7ff;--muted:#8ba9c1}
+
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#102b49 0%,#020817 65%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+
+button,input,textarea{font:inherit}
+
+button{cursor:pointer}
+
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#030d1deF;position:sticky;top:0;z-index:10}
+
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 18px #168cff}
+
+.tag{font-size:10px;color:#9bc9e8;letter-spacing:3px;margin-top:5px}
+
+.status{font-size:11px;color:#48f5b1}
+
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 230px;gap:13px;padding:14px;max-width:1800px;margin:auto;min-height:calc(100vh - 70px)}
+
+.panel{background:linear-gradient(145deg,#0a1d33ed,#041020f5);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 0 25px #001b3555}
+
+.side-title{font-size:10px;letter-spacing:2px;color:var(--cyan);margin:8px 8px 13px}
+
+.nav{width:100%;border:1px solid transparent;background:transparent;color:#c7dced;padding:12px 10px;text-align:left;border-radius:8px;margin:3px 0;font-size:13px}
+
+.nav:hover,.nav.active{background:#103052;border-color:#1c80b8;color:#fff}
+
+.nav span{margin-right:9px}
+
+main{min-width:0}
+
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:3px 0 13px;flex-wrap:wrap}
+
+h1{font-size:20px;margin:0}
+
+.sub{color:var(--muted);font-size:11px;margin-top:5px}
+
+.stage{min-height:280px;height:36vh;max-height:430px;border:1px solid #17618c;border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#07537b55,transparent 48%),linear-gradient(145deg,#061a30,#020918);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+
+.stage:before,.stage:after{content:"";position:absolute;border:1px solid #168bc655;border-radius:50%;width:280px;height:280px;box-shadow:0 0 30px #00aaff22}
+
+.stage:after{width:350px;height:350px}
+
+.avatar{position:relative;z-index:1;width:min(44%,250px);height:88%;object-fit:contain;filter:drop-shadow(0 0 22px #19bfff88)}
+
+.avatar-fallback{position:relative;z-index:1;width:150px;height:150px;border:2px solid var(--cyan);border-radius:50%;display:grid;place-items:center;font-size:42px;color:var(--cyan);box-shadow:0 0 35px #00aaff55}
+
+.holo{position:absolute;bottom:20px;width:210px;height:22px;border:2px solid #27caff;border-radius:50%;box-shadow:0 0 24px #00aaff}
+
+.stage-label{position:absolute;top:15px;left:16px;color:#68dfff;font-size:10px;letter-spacing:2px}
+
+.stage-state{position:absolute;bottom:13px;right:16px;color:#73d7ff;font-size:10px}
+
+.chatbox{margin-top:13px}
+
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+
+.messages{height:190px;overflow:auto;background:#020b17;border:1px solid #123a5a;border-radius:9px;padding:12px;font-size:13px;line-height:1.5}
+
+.msg{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.msg b{color:var(--cyan)}
+
+.composer{display:flex;gap:8px;margin-top:9px}
+
+.composer textarea{flex:1;min-width:0;resize:vertical;min-height:45px;max-height:120px;background:#020b17;border:1px solid #1a5278;border-radius:8px;color:white;padding:12px}
+
+.action{border:1px solid #168bc4;background:linear-gradient(120deg,#07528b,#087eb3);color:white;border-radius:8px;padding:10px 14px;font-weight:bold}
+
+.action:hover{filter:brightness(1.2)}
+
+.secondary{background:#0a2036;border:1px solid #24506e;color:#cdeaff;border-radius:8px;padding:9px 12px}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+
+.module{background:#06172a;border:1px solid #123b5c;border-radius:10px;padding:13px;min-height:92px;text-align:left;color:white}
+
+.module:hover{border-color:var(--cyan);background:#0b2944}
+
+.module strong{display:block;font-size:12px;margin:7px 0 4px}
+
+.module small{color:var(--muted);font-size:10px;line-height:1.4}
+
+.module .emoji{font-size:20px}
+
+.section{display:none}
+
+.section.active{display:block}
+
+.right-title{font-size:10px;letter-spacing:2px;color:var(--cyan);margin-bottom:13px}
+
+.metric{padding:12px;background:#061326;border:1px solid #123b5c;border-radius:9px;margin-bottom:9px}
+
+.metric strong{font-size:23px;display:block;color:var(--cyan)}
+
+.metric small{color:var(--muted)}
+
+.user-row{border-bottom:1px solid #17364e;padding:10px 0;font-size:12px}
+
+.pill{font-size:10px;padding:4px 7px;border-radius:20px;background:#103b31;color:#69f5b5}
+
+.pill.warn{background:#473817;color:#ffd477}
+
+.pill.bad{background:#481b28;color:#ff899d}
+
+input[type=file]{max-width:100%;color:#a9d8f3}
+
+#notice{color:#f7ce75;font-size:11px;margin-top:8px}
+
+footer{text-align:center;color:#577a97;font-size:10px;padding:15px}
+
+@media(max-width:1050px){.layout{grid-template-columns:175px minmax(0,1fr)}.right{display:none}}
+
+@media(max-width:650px){header{padding:0 12px}.layout{display:block;padding:8px}.left{margin-bottom:10px}.left nav{display:flex;overflow:auto;gap:5px}.left .nav{white-space:nowrap;width:auto}.left .side-title{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{height:270px}.avatar{width:60%}}
+
 </style>
+
 </head>
+
 <body>
+
+<header>
+
+ <div><div class="logo">ULTRON VP</div><div class="tag">BEYOND IMAGINATION</div></div>
+
+ <div class="status">● SYSTEM ONLINE</div>
+
+</header>
+
+<div class="layout">
+
+<aside class="panel left">
+
+ <div class="side-title">COMMAND MENU</div>
+
+ <nav>
+
+  <button class="nav active" data-page="home"><span>⌂</span>Dashboard</button>
+
+  <button class="nav" data-page="chat"><span>◉</span>AI Chat</button>
+
+  <button class="nav" data-page="modules"><span>▦</span>All 32 Modules</button>
+
+  <button class="nav" data-page="admin"><span>♙</span>Master Admin</button>
+
+  <button class="nav" data-page="activity"><span>◷</span>Activity Log</button>
+
+  <button class="nav" data-page="files"><span>▤</span>File Intelligence</button>
+
+  <button class="nav" data-page="settings"><span>⚙</span>Settings</button>
+
+ </nav>
+
+ <div class="side-title">QUICK ACTIONS</div>
+
+ <button class="nav" onclick="newChat()">＋ New Chat</button>
+
+ <button class="nav" onclick="document.getElementById('photo').click()">▧ Analyse Photo</button>
+
+ <button class="nav" onclick="openModule('Office Work Assistant')">▤ Create Document</button>
+
+ <button class="nav" onclick="stopEverything()">■ Emergency Stop</button>
+
+</aside>
+
 <main>
- <div class="top">
-  <div><h1>ULTRON VP</h1><div class="sub">PERSONAL AI INTERFACE</div></div>
-  <div class="status" id="status">SYSTEM READY</div>
- </div>
- <section class="panel">
-  <div id="chat" aria-live="polite"></div>
-  <img id="preview" alt="Selected photo preview">
-  <div class="tools">
-   <label class="filelabel" for="photo">＋ Upload / Take Photo</label>
-   <input id="photo" class="hidden" type="file" accept="image/*">
-   <button id="clearPhoto" type="button">Remove Photo</button>
-   <button id="newChat" type="button">New Chat</button>
+
+ <section class="section active" id="home">
+
+  <div class="topline"><div><h1>Personal AI Command Centre</h1><div class="sub">Your intelligent assistant is ready.</div></div><span class="status">● ONLINE</span></div>
+
+  <div class="stage">
+
+   <div class="stage-label">ULTRON VP · HOLOGRAPHIC ASSISTANT</div>
+
+   <img class="avatar" src="./ultron-vp.png" alt="ULTRON VP avatar" onerror="this.style.display='none';document.getElementById('avatarFallback').style.display='grid'">
+
+   <div class="avatar-fallback" id="avatarFallback" style="display:none">VP</div>
+
+   <div class="holo"></div><div class="stage-state" id="stageState">STANDING BY</div>
+
   </div>
-  <textarea id="prompt" placeholder="Ask ULTRON anything. Upload a photo to analyse it, or describe an image to recreate..."></textarea>
-  <div class="actions">
-   <button class="primary" id="send">Send / Analyse</button>
-   <button id="makeDoc">Create Document</button>
-   <button id="recreate">Recreate Image</button>
+
+  <div class="chatbox panel">
+
+   <div class="chat-head"><strong>ULTRON VP INTELLIGENCE ENGINE</strong><button class="secondary" onclick="toggleVoice()" id="voiceButton">🔊 Voice ON</button></div>
+
+   <div class="messages" id="messages"><p class="msg"><b>ULTRON VP:</b> System online. Welcome. How can I assist you?</p></div>
+
+   <div class="composer"><textarea id="message" placeholder="Talk to ULTRON VP..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea><button class="action" onclick="sendMessage()">SEND</button></div>
+
+   <div class="composer"><button class="secondary" onclick="document.getElementById('photo').click()">📷 Analyse Photo</button><input id="photo" type="file" accept="image/*" onchange="photoSelected(this)"></div>
+
+   <div id="notice">AI connection uses your existing Netlify function.</div>
+
   </div>
-  <div class="note">Photos are sent to your secure Netlify function for analysis or image editing. Chat history is saved in this browser on this device. Image generation may use additional Google API quota or billing.</div>
+
  </section>
+
+ <section class="section" id="chat">
+
+  <div class="topline"><div><h1>AI Chat</h1><div class="sub">Talk with your ULTRON VP assistant.</div></div></div>
+
+  <div class="panel">
+
+   <div class="messages" id="messages2" style="height:350px">ULTRON VP is ready. Start a conversation from the Dashboard.</div>
+
+   <div class="composer"><textarea id="message2" placeholder="Enter your message..."></textarea><button class="action" onclick="sendFromChat()">SEND</button></div>
+
+  </div>
+
+ </section>
+
+ <section class="section" id="modules">
+
+  <div class="topline"><div><h1>All 32 Modules</h1><div class="sub">Your ULTRON VP feature centre.</div></div></div>
+
+  <div class="cards" id="moduleCards"></div>
+
+ </section>
+
+ <section class="section" id="admin">
+
+  <div class="topline"><div><h1>Master Admin Control</h1><div class="sub">User monitoring and account security.</div></div><span class="pill warn">DEMO DATA</span></div>
+
+  <div class="cards" style="margin-bottom:13px">
+
+   <div class="metric"><strong id="userCount">0</strong><small>Registered users</small></div>
+
+   <div class="metric"><strong id="onlineCount">0</strong><small>Online users (demo)</small></div>
+
+   <div class="metric"><strong id="blockedCount">0</strong><small>Blocked users (demo)</small></div>
+
+  </div>
+
+  <div class="panel">
+
+   <h3>User Management</h3>
+
+   <p class="sub">Real user records will appear after secure authentication is connected.</p>
+
+   <div id="users">
+
+    <div class="user-row">No connected user database yet.</div>
+
+   </div>
+
+   <div id="adminNote" class="sub">Admin controls are not active until server-side authentication is configured.</div>
+
+  </div>
+
+ </section>
+
+ <section class="section" id="activity">
+
+  <h1>AI Activity Log</h1><p class="sub">Recent activity in this browser.</p>
+
+  <div class="panel" id="logs">Application started.</div>
+
+ </section>
+
+ <section class="section" id="files">
+
+  <h1>File Intelligence & Private Storage</h1><p class="sub">File tools and private cloud storage connection.</p>
+
+  <div class="panel">
+
+   <p>Choose a file to prepare it for an available AI workflow.</p>
+
+   <input type="file" id="fileInput">
+
+   <p class="sub">Cloud storage and per-user privacy will be activated after backend setup.</p>
+
+  </div>
+
+ </section>
+
+ <section class="section" id="settings">
+
+  <h1>Custom Personality & Settings</h1>
+
+  <div class="panel">
+
+   <p>Assistant voice</p><button class="secondary" onclick="toggleVoice()" id="voiceButton2">🔊 Voice ON</button>
+
+   <p>Assistant language</p>
+
+   <select id="language" class="secondary"><option>English</option><option>Arabic</option><option>Hindi</option><option>Marathi</option><option>Kannada</option><option>French</option><option>Spanish</option></select>
+
+   <p>Personality</p>
+
+   <select id="personality" class="secondary"><option>Professional</option><option>Friendly</option><option>Technical Expert</option><option>Creative</option></select>
+
+   <p><button class="action" onclick="saveSettings()">Save Preferences</button></p>
+
+  </div>
+
+ </section>
+
+ <section class="section" id="moduleDetail">
+
+  <div class="topline"><div><h1 id="detailTitle">Module</h1><div class="sub" id="detailDescription"></div></div></div>
+
+  <div class="panel">
+
+   <p id="detailText">This module is part of the ULTRON VP system.</p>
+
+   <p class="sub">The module's connected service will be enabled as its backend and permissions are configured.</p>
+
+   <button class="action" onclick="showPage('modules')">Back to Modules</button>
+
+  </div>
+
+ </section>
+
 </main>
+
+<aside class="panel right">
+
+ <div class="right-title">SYSTEM INTELLIGENCE</div>
+
+ <div class="metric"><strong>ULTRON VP</strong><small>Personal AI Assistant</small></div>
+
+ <div class="metric"><strong>32</strong><small>Planned AI modules</small></div>
+
+ <div class="metric"><strong id="clock">--:--</strong><small>Local system time</small></div>
+
+ <div class="right-title" style="margin-top:20px">SYSTEM STATUS</div>
+
+ <div class="user-row">AI Engine <span class="pill">Interface ready</span></div>
+
+ <div class="user-row">Netlify API <span class="pill warn">Check connection</span></div>
+
+ <div class="user-row">Cloud Database <span class="pill warn">Not connected</span></div>
+
+ <div class="user-row">User Security <span class="pill warn">Setup required</span></div>
+
+ <div class="right-title" style="margin-top:20px">SECURITY</div>
+
+ <button class="secondary" style="width:100%" onclick="stopEverything()">■ EMERGENCY STOP</button>
+
+</aside>
+
+</div>
+
+<footer>ULTRON VP · BEYOND IMAGINATION · PERSONAL AI COMMAND CENTRE</footer>
+
 <script>
-(() => {
- const $ = id => document.getElementById(id);
- const chat=$('chat'), promptBox=$('prompt'), photoInput=$('photo'), preview=$('preview'), status=$('status');
- let selectedImage=null, history=[];
 
- try {
-  history=JSON.parse(localStorage.getItem('ultron_vp_history')||'[]');
-  if(!Array.isArray(history))history=[];
- } catch { history=[]; }
+const API="/.netlify/functions/ultron-ai";
 
- function save(){
-  try{localStorage.setItem('ultron_vp_history',JSON.stringify(history.slice(-30)));}
-  catch{}
- }
+let voiceOn=true;
 
- function add(role,text,imageUrl){
-  const el=document.createElement('div');
-  el.className='msg '+(role==='user'?'user':'ai');
-  const t=document.createElement('div');
-  t.textContent=text;
-  el.appendChild(t);
-  if(imageUrl){
-   const im=document.createElement('img');
-   im.src=imageUrl;
-   im.alt='Uploaded or generated image';
-   el.appendChild(im);
-  }
-  chat.appendChild(el);
-  chat.scrollTop=chat.scrollHeight;
- }
+let stopped=false;
 
- function render(){
-  chat.innerHTML='';
-  history.forEach(m=>add(m.role==='user'?'user':'ai',m.text,m.imageUrl));
- }
+let selectedImage=null;
 
- function setBusy(v){
-  ['send','makeDoc','recreate'].forEach(id=>$(id).disabled=v);
-  status.textContent=v?'PROCESSING…':'SYSTEM READY';
- }
+let history=JSON.parse(localStorage.getItem("ultronHistory")||"[]");
 
- async function callBackend(action,message){
-  const body={action,message,history:history.slice(0,-1).slice(-16)};
-  if(selectedImage){
-   body.image=selectedImage.data;
-   body.mimeType=selectedImage.type;
-  }
-  const res=await fetch('/.netlify/functions/ultron-ai',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(body)
+const modules=[
+
+["User Login & Registration","🔐","Individual user accounts and secure sign-in."],
+
+["Master Admin Control","👑","Owner dashboard, user monitoring and account controls."],
+
+["Realistic ULTRON VP Assistant","🤖","Avatar, expressions, voice and visual interaction."],
+
+["Advanced AI Tools","🧠","Chat, photo analysis, document and image tools."],
+
+["Private Cloud Storage","☁️","Private files and user-specific cloud storage."],
+
+["Live Voice Conversation","🎙️","Two-way voice conversation."],
+
+["Internet Research","🌐","Web research and source-based answers."],
+
+["Smart Reminders & Tasks","⏰","Tasks, reminders and schedules."],
+
+["Multilingual Assistant","🌍","Communicate in multiple languages."],
+
+["Coding & Technical Expert","💻","Programming, troubleshooting and technical help."],
+
+["System Monitoring & Security","🛡️","Monitor activity, access and security alerts."],
+
+["Custom Personality & Settings","⚙️","Configure voice, language and assistant style."],
+
+["AI Agent Mode","🦾","Multi-step tasks with user-authorised actions."],
+
+["Long-Term AI Memory","🧩","User-controlled memory and preferences."],
+
+["Email Assistant","✉️","Email drafting and connected mailbox workflows."],
+
+["Office Work Assistant","📄","Documents, spreadsheets and presentations."],
+
+["Video Studio","🎬","Video planning and supported video creation."],
+
+["Data Analyst","📊","Analyse data, spreadsheets and charts."],
+
+["Smart Home Control","🏠","Control compatible connected devices."],
+
+["Learning & Teaching Mode","🎓","Lessons, explanations and learning plans."],
+
+["Multi-AI Brain","🧠","Coordinate multiple AI models."],
+
+["AI Meeting Room","👥","Meeting notes, summaries and action items."],
+
+["Screen & Camera Vision","👁️","Understand permitted screen and camera input."],
+
+["File Intelligence","📁","Read, search and analyse uploaded files."],
+
+["Project Manager","📋","Projects, milestones and progress tracking."],
+
+["Team Workspace","🤝","Shared projects and team collaboration."],
+
+["Plugin Marketplace","🧰","Connect approved external tools and services."],
+
+["AI Activity Log","📜","Review assistant and account activity."],
+
+["Custom Wake Words","🔊","Choose supported voice activation phrases."],
+
+["Digital Twin","🪞","A configurable personal AI profile."],
+
+["Offline Mode","📴","Limited features without an internet connection."],
+
+["Emergency Stop","🛑","Stop voice and active agent operations."]
+
+];
+
+const cardArea=document.getElementById("moduleCards");
+
+modules.forEach((m,i)=>{
+
+ const b=document.createElement("button");
+
+ b.className="module";
+
+ b.innerHTML='<span class="emoji">'+m[1]+'</span><strong>'+(i+1)+'. '+m[0]+'</strong><small>'+m[2]+'</small>';
+
+ b.onclick=()=>openModule(m[0],m[2]);
+
+ cardArea.appendChild(b);
+
+});
+
+function showPage(page){
+
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+
+ const target=document.getElementById(page);
+
+ if(target)target.classList.add("active");
+
+ document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+
+ if(page==="admin")refreshAdmin();
+
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function openModule(name,description=""){
+
+ document.getElementById("detailTitle").textContent=name;
+
+ document.getElementById("detailDescription").textContent=description;
+
+ document.getElementById("detailText").textContent=name+" is included in the ULTRON VP module plan. Its connected functionality will be enabled when its required service, permissions and backend are configured.";
+
+ showPage("moduleDetail");
+
+ log("Opened module: "+name);
+
+}
+
+function addMessage(who,text){
+
+ const el=document.createElement("p");
+
+ el.className="msg";
+
+ const label=document.createElement("b");
+
+ label.textContent=who+": ";
+
+ el.appendChild(label);
+
+ el.appendChild(document.createTextNode(text));
+
+ const box=document.getElementById("messages");
+
+ box.appendChild(el);
+
+ box.scrollTop=box.scrollHeight;
+
+ const copy=el.cloneNode(true);
+
+ document.getElementById("messages2").appendChild(copy);
+
+ document.getElementById("messages2").scrollTop=999999;
+
+}
+
+async function sendMessage(){
+
+ if(stopped)return;
+
+ const input=document.getElementById("message");
+
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ input.value="";
+
+ await askAI(message);
+
+}
+
+async function sendFromChat(){
+
+ if(stopped)return;
+
+ const input=document.getElementById("message2");
+
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ input.value="";
+
+ await askAI(message);
+
+}
+
+async function askAI(message){
+
+ addMessage("YOU",message);
+
+ history.push({role:"user",content:message});
+
+ history=history.slice(-30);
+
+ document.getElementById("stageState").textContent="THINKING";
+
+ try{
+
+  const payload={action:"chat",message,history};
+
+  if(selectedImage){payload.image=selectedImage.data;payload.mimeType=selectedImage.type}
+
+  const response=await fetch(API,{
+
+   method:"POST",
+
+   headers:{"Content-Type":"application/json"},
+
+   body:JSON.stringify(payload)
+
   });
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||('Request failed ('+res.status+')'));
-  return data;
- }
 
- function downloadDocument(text){
-  const safe=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>ULTRON Document</title><style>body{font:15px Arial;line-height:1.6;max-width:850px;margin:40px auto;padding:0 20px;color:#17212b}h1{color:#087e91}</style></head><body><h1>ULTRON VP Document</h1><p>'+safe+'</p></body></html>';
-  const blob=new Blob([html],{type:'text/html'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='ULTRON-Document-'+new Date().toISOString().slice(0,10)+'.html';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
- }
+  const data=await response.json();
 
- async function run(action){
-  const text=promptBox.value.trim();
-  if(!text&&!selectedImage){promptBox.focus();return;}
-  setBusy(true);
-  const userText=text||(action==='image'?'Please analyse and recreate this uploaded image.':'Please analyse this uploaded photo.');
-  add('user',userText,selectedImage?preview.src:null);
-  history.push({role:'user',text:userText});
+  if(!response.ok)throw new Error(data.error||"AI service error");
 
-  try{
-   const result=await callBackend(action,userText);
-   if(action==='image'&&result.image){
-    add('ai',result.reply||'Image recreated.',result.image);
-    history.push({role:'model',text:result.reply||'Image recreated.'});
-   }else{
-    const reply=result.reply||'No response was returned.';
-    add('ai',reply);
-    history.push({role:'model',text:reply});
-    if(action==='document')downloadDocument(reply);
-   }
-   save();
-  }catch(err){
-   add('ai','ULTRON error: '+err.message);
-  }finally{
-   setBusy(false);
-  }
- }
+  const reply=data.reply||data.text||"I received your request.";
 
- photoInput.addEventListener('change',()=>{
-  const file=photoInput.files&&photoInput.files[0];
-  if(!file)return;
-  if(!file.type.startsWith('image/')){
-   alert('Please choose an image.');
-   return;
-  }
-  if(file.size>5*1024*1024){
-   alert('Please choose a photo smaller than 5 MB.');
-   photoInput.value='';
-   return;
-  }
-  const reader=new FileReader();
-  reader.onload=()=>{
-   selectedImage={data:String(reader.result).split(',')[1],type:file.type};
-   preview.src=String(reader.result);
-   preview.style.display='block';
-  };
-  reader.readAsDataURL(file);
- });
+  addMessage("ULTRON VP",reply);
 
- $('clearPhoto').onclick=()=>{
+  history.push({role:"assistant",content:reply});
+
+  history=history.slice(-30);
+
+  localStorage.setItem("ultronHistory",JSON.stringify(history));
+
+  if(voiceOn)speak(reply);
+
+  log("AI response received");
+
+ }catch(error){
+
+  addMessage("SYSTEM","Connection error: "+error.message+". Check your Netlify function and API deployment.");
+
+  log("AI connection error");
+
+ }finally{
+
   selectedImage=null;
-  photoInput.value='';
-  preview.removeAttribute('src');
-  preview.style.display='none';
+
+  document.getElementById("stageState").textContent="STANDING BY";
+
+ }
+
+}
+
+function photoSelected(input){
+
+ const file=input.files[0];
+
+ if(!file)return;
+
+ if(file.size>5*1024*1024){alert("Please select an image under 5 MB.");input.value="";return}
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+
+  selectedImage={data:reader.result.split(",")[1],type:file.type};
+
+  document.getElementById("message").value="Analyse this image and explain what you see.";
+
+  showPage("home");
+
  };
 
- $('send').onclick=()=>run('chat');
+ reader.readAsDataURL(file);
 
- $('makeDoc').onclick=()=>{
-  if(!promptBox.value.trim())
-   promptBox.value='Create a professional document based on the uploaded photo. Describe what is visible and prepare a clear report.';
-  run('document');
- };
+}
 
- $('recreate').onclick=()=>{
-  if(!selectedImage){alert('Upload a photo first.');return;}
-  if(!promptBox.value.trim())
-   promptBox.value='Recreate this image with improved lighting, clarity and professional quality while keeping the main subject.';
-  run('image');
- };
+function speak(text){
 
- $('newChat').onclick=()=>{
-  history=[];
-  save();
-  chat.innerHTML='';
-  add('ai','ULTRON VP online. Upload a photo or enter your request.');
- };
+ if(!("speechSynthesis" in window))return;
 
- promptBox.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&!e.shiftKey){
-   e.preventDefault();
-   run('chat');
-  }
- });
+ speechSynthesis.cancel();
 
- render();
- if(!history.length)
-  add('ai','ULTRON VP online. I can answer questions, analyse uploaded photos, create documents and recreate images.');
-})();
+ const utterance=new SpeechSynthesisUtterance(text);
+
+ utterance.lang="en-US";utterance.rate=.96;utterance.pitch=1.04;
+
+ speechSynthesis.speak(utterance);
+
+}
+
+function toggleVoice(){
+
+ voiceOn=!voiceOn;
+
+ document.getElementById("voiceButton").textContent=voiceOn?"🔊 Voice ON":"🔇 Voice OFF";
+
+ document.getElementById("voiceButton2").textContent=voiceOn?"🔊 Voice ON":"🔇 Voice OFF";
+
+ if(!voiceOn&&"speechSynthesis" in window)speechSynthesis.cancel();
+
+}
+
+function stopEverything(){
+
+ stopped=true;
+
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+
+ document.getElementById("stageState").textContent="EMERGENCY STOP";
+
+ document.getElementById("notice").textContent="Local voice and AI requests stopped. Reload the page to resume.";
+
+ log("Emergency stop activated");
+
+}
+
+function newChat(){
+
+ history=[];
+
+ localStorage.removeItem("ultronHistory");
+
+ document.getElementById("messages").innerHTML="";
+
+ document.getElementById("messages2").innerHTML="";
+
+ log("New chat started");
+
+ showPage("home");
+
+}
+
+function log(message){
+
+ const line=document.createElement("div");
+
+ line.className="user-row";
+
+ line.textContent=new Date().toLocaleString()+" — "+message;
+
+ document.getElementById("logs").prepend(line);
+
+}
+
+function saveSettings(){
+
+ localStorage.setItem("ultronLanguage",document.getElementById("language").value);
+
+ localStorage.setItem("ultronPersonality",document.getElementById("personality").value);
+
+ alert("Preferences saved in this browser.");
+
+}
+
+function refreshAdmin(){
+
+ document.getElementById("userCount").textContent="—";
+
+ document.getElementById("onlineCount").textContent="—";
+
+ document.getElementById("blockedCount").textContent="—";
+
+}
+
+setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleTimeString(),1000);
+
 </script>
+
 </body>
+
 </html>
