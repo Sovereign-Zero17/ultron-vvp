@@ -22,20 +22,23 @@ export default {
       const apiKey = env.GEMINI_API_KEY;
 
       if (!apiKey) {
-        return json({ error: "GEMINI_API_KEY is missing in Cloudflare secrets." }, 500);
+        return json({ error: "Gemini API key is missing in Cloudflare." }, 500);
       }
 
       let body;
       try {
         body = await request.json();
       } catch {
-        return json({ error: "Invalid JSON request." }, 400);
+        return json({ error: "Invalid request." }, 400);
       }
 
-      const action = typeof body.action === "string" ? body.action : "chat";
-      const message = typeof body.message === "string" ? body.message.slice(0, 12000) : "";
+      const action = body.action || "chat";
+      const message = typeof body.message === "string"
+        ? body.message.slice(0, 12000)
+        : "";
+
       const image = typeof body.image === "string" ? body.image : "";
-      const mimeType = typeof body.mimeType === "string" ? body.mimeType : "image/jpeg";
+      const mimeType = body.mimeType || "image/jpeg";
 
       if (!message && !image) {
         return json({ error: "Please enter a message or upload a photo." }, 400);
@@ -48,18 +51,30 @@ export default {
         return json({ error: "Use a JPG, PNG or WebP photo smaller than 5 MB." }, 400);
       }
 
-      const previous = Array.isArray(body.history) ? body.history.slice(-16) : [];
+      // PREVENT DUPLICATE CURRENT MESSAGE
+      const previous = Array.isArray(body.history)
+        ? body.history.slice(-16)
+        : [];
 
-      const safeHistory = previous
-        .filter(item =>
-          item &&
-          (item.role === "user" || item.role === "model") &&
-          typeof item.text === "string"
-        )
-        .map(item => ({
-          role: item.role,
-          parts: [{ text: item.text.slice(0, 5000) }]
-        }));
+      const filteredHistory = previous.filter(item =>
+        item &&
+        (item.role === "user" || item.role === "model") &&
+        typeof item.text === "string"
+      );
+
+      if (
+        message &&
+        filteredHistory.length &&
+        filteredHistory[filteredHistory.length - 1].role === "user" &&
+        filteredHistory[filteredHistory.length - 1].text === message
+      ) {
+        filteredHistory.pop();
+      }
+
+      const safeHistory = filteredHistory.map(item => ({
+        role: item.role,
+        parts: [{ text: item.text.slice(0, 5000) }]
+      }));
 
       // IMAGE RECREATION
       if (action === "image") {
@@ -80,10 +95,7 @@ export default {
                 role: "user",
                 parts: [
                   {
-                    text:
-                      "Edit or recreate this uploaded image according to the instruction. " +
-                      "Keep the main subject recognizable unless requested otherwise. " +
-                      "Return the generated image. Instruction: " + message
+                    text: "Recreate or edit this image according to the instruction. Keep the main subject recognizable. Instruction: " + message
                   },
                   {
                     inlineData: {
@@ -96,7 +108,8 @@ export default {
               generationConfig: {
                 responseModalities: ["TEXT", "IMAGE"]
               }
-            })
+            }),
+            signal: AbortSignal.timeout(55000)
           }
         );
 
@@ -104,7 +117,7 @@ export default {
 
         if (!result.ok) {
           return json({
-            error: data.error?.message || "Image generation failed. Check Google API access and billing."
+            error: data.error?.message || "Image generation failed."
           }, result.status);
         }
 
@@ -114,19 +127,19 @@ export default {
 
         if (!imagePart) {
           return json({
-            error: reply || "The image model did not return an image."
+            error: reply || "No generated image was returned."
           }, 502);
         }
 
         return json({
-          reply: reply || "Your recreated image is ready.",
+          reply: reply || "Your image is ready.",
           image: "data:" +
             (imagePart.inlineData.mimeType || "image/png") +
             ";base64," + imagePart.inlineData.data
         });
       }
 
-      // CHAT, PHOTO ANALYSIS AND DOCUMENT CREATION
+      // CHAT / PHOTO ANALYSIS / DOCUMENT CREATION
       const userParts = [];
 
       if (image) {
@@ -138,70 +151,101 @@ export default {
         });
       }
 
-      let instruction = "";
+      let instruction;
 
       if (action === "document") {
         instruction =
-          "Create a professional, well-organized document based on the user's request and uploaded photo. " +
-          "Include a suitable title, headings and clear details. Do not invent facts. " +
-          "Mark unknown information as not provided. Make it easy to read and print.\n\n";
+          "You are ULTRON VP. Create a professional document. " +
+          "Use headings and clear details. Do not invent missing facts.\n\n";
       } else {
         instruction =
           "You are ULTRON VP, an intelligent personal AI assistant created by VVP. " +
-          "Answer clearly and accurately. When a photo is attached, inspect it carefully, " +
-          "identify visible objects, read legible text and answer questions about it. " +
-          "For equipment faults, distinguish possible causes from confirmed faults. " +
-          "Include electrical and mechanical safety warnings where appropriate. " +
+          "Answer clearly, accurately and practically. " +
+          "Inspect uploaded photos carefully. For equipment faults, distinguish " +
+          "possible causes from confirmed faults. Include safety warnings where needed. " +
           "Never claim to perform actions you cannot perform.\n\n";
       }
 
       userParts.push({ text: instruction + message });
 
-      const result = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{
-                text:
-                  "You are ULTRON VP, an intelligent and helpful personal AI assistant. " +
-                  "Remember the conversation context supplied with each request. " +
-                  "Be practical, honest and accurate."
-              }]
-            },
-            contents: [
-              ...safeHistory,
-              {
-                role: "user",
-                parts: userParts
-              }
-            ],
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 4096
-            }
-          })
+      const requestBody = {
+        systemInstruction: {
+          parts: [{
+            text:
+              "You are ULTRON VP, an intelligent and helpful personal AI assistant. " +
+              "Use supplied conversation history for context. Be practical, honest and accurate."
+          }]
+        },
+        contents: [
+          ...safeHistory,
+          {
+            role: "user",
+            parts: userParts
+          }
+        ],
+        generationConfig: {
+          maxOutputTokens: 2048
         }
-      );
+      };
 
-      const data = await result.json();
+      // PRIMARY MODEL + BACKUP MODEL
+      const models = [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
+      ];
 
-      if (!result.ok) {
-        return json({
-          error: data.error?.message || "Gemini request failed."
-        }, result.status);
+      let lastError = "AI service is temporarily unavailable.";
+
+      for (const model of models) {
+        try {
+          const result = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model + ":generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey
+              },
+              body: JSON.stringify(requestBody),
+              signal: AbortSignal.timeout(55000)
+            }
+          );
+
+          const data = await result.json();
+
+          if (!result.ok) {
+            lastError = data.error?.message || "Gemini request failed.";
+
+            if ([429, 500, 502, 503, 504].includes(result.status)) {
+              continue;
+            }
+
+            return json({ error: lastError }, result.status);
+          }
+
+          const reply = data.candidates?.[0]?.content?.parts
+            ?.map(part => part.text || "")
+            .join("") || "";
+
+          if (!reply) {
+            lastError = "The AI returned an empty response.";
+            continue;
+          }
+
+          return json({
+            reply,
+            modelUsed: model
+          });
+
+        } catch (error) {
+          lastError = error.message || "AI connection timed out.";
+        }
       }
 
-      const reply = data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "I could not generate a response.";
-
-      return json({ reply });
+      return json({
+        error: "Both AI models are temporarily unavailable. " + lastError
+      }, 503);
 
     } catch (error) {
       return json({
