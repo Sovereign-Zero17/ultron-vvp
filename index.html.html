@@ -1,1456 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ULTRON" />
-  <meta name="theme-color" content="#030712" />
-  <title>ULTRON // Personal AI Interface</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-deep: #02050b;
-      --bg-panel: rgba(8, 18, 36, 0.68);
-      --bg-glass: rgba(12, 27, 54, 0.45);
-      --cyan: #00e1ff;
-      --blue: #0077ff;
-      --cobalt: #1d4ed8;
-      --cyan-dim: rgba(0, 225, 255, 0.16);
-      --border-glow: rgba(0, 225, 255, 0.28);
-      --text-main: #e6f4ff;
-      --text-muted: #7aa2c4;
-      --danger: #ff4757;
-      --success: #00f5a0;
-      --safe-top: env(safe-area-inset-top, 14px);
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      background: #010308;
-      color: var(--text-main);
-      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow: hidden;
-    }
-
-    /* Desktop preview wrapper (presents iPhone 15 Pro Titanium silhouette on wide screens) */
-    .viewport-wrapper {
-      height: 100dvh;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 50% 25%, rgba(0, 119, 255, 0.14), transparent 55%),
-        radial-gradient(circle at 50% 80%, rgba(0, 225, 255, 0.08), transparent 50%),
-        #010308;
-    }
-
-    .device-shell {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-deep);
-      overflow: hidden;
-    }
-
-    /* Desktop iPhone 15 Pro Frame */
-    @media (min-width: 520px) {
-      .device-shell {
-        width: 393px;
-        height: min(852px, 94dvh);
-        border-radius: 52px;
-        border: 3px solid #2b323d;
-        box-shadow:
-          0 0 0 2px #0c1017,
-          0 25px 80px rgba(0, 0, 0, 0.85),
-          0 0 60px rgba(0, 140, 255, 0.15);
-      }
-      .dynamic-island-sim {
-        display: flex !important;
-      }
-    }
-
-    /* Subtle animated cyber grid background */
-    .cyber-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 225, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 225, 255, 0.03) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: radial-gradient(circle at 50% 35%, black 30%, transparent 85%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .scanline {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 225, 255, 0.035) 50%,
-        transparent 100%
-      );
-      height: 120px;
-      animation: scan 6s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes scan {
-      0% { transform: translateY(-120px); }
-      100% { transform: translateY(100dvh); }
-    }
-
-    /* Dynamic Island spacer for desktop simulation */
-    .dynamic-island-sim {
-      display: none;
-      position: absolute;
-      top: 11px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 122px;
-      height: 34px;
-      background: #000;
-      border-radius: 20px;
-      z-index: 50;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 11px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-    .dynamic-island-sim::after {
-      content: '';
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #1d3557, #050a14);
-      box-shadow: inset 0 0 2px rgba(0,225,255,0.4);
-    }
-
-    /* Header HUD */
-    header {
-      position: relative;
-      z-index: 10;
-      padding: calc(var(--safe-top) + 34px) 18px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 225, 255, 0.12);
-      background: linear-gradient(180deg, rgba(3, 8, 18, 0.92), rgba(3, 8, 18, 0.4));
-      backdrop-filter: blur(12px);
-    }
-
-    @media (max-width: 519px) {
-      header {
-        padding-top: calc(var(--safe-top) + 8px);
-      }
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--blue);
-      animation: pulse-dot 2s infinite;
-    }
-
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(0.85); }
-    }
-
-    .brand-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: #fff;
-      text-shadow: 0 0 12px rgba(0, 225, 255, 0.55);
-    }
-
-    .brand-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      color: var(--cyan);
-      letter-spacing: 1.2px;
-      opacity: 0.85;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border-glow);
-      background: var(--bg-glass);
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .icon-btn:active { transform: scale(0.92); }
-    .icon-btn.muted {
-      color: var(--text-muted);
-      border-color: rgba(122, 162, 196, 0.25);
-    }
-    .icon-btn.active {
-      background: rgba(0, 225, 255, 0.18);
-      box-shadow: 0 0 14px rgba(0, 225, 255, 0.35);
-    }
-
-    /* System Status Dashboard Strip */
-    .status-dashboard {
-      position: relative;
-      z-index: 10;
-      padding: 10px 14px 6px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      transition: all 0.3s ease;
-    }
-
-    .status-dashboard.collapsed {
-      display: none;
-    }
-
-    .stat-card {
-      background: var(--bg-panel);
-      border: 1px solid rgba(0, 225, 255, 0.16);
-      border-radius: 12px;
-      padding: 7px 8px;
-      backdrop-filter: blur(10px);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stat-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-      opacity: 0.45;
-    }
-
-    .stat-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.56rem;
-      color: var(--text-muted);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .stat-val {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-top: 2px;
-    }
-
-    .stat-bar {
-      margin-top: 4px;
-      height: 2.5px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .stat-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      box-shadow: 0 0 8px var(--cyan);
-      transition: width 0.6s ease;
-    }
-
-    /* Core Visualizer Area */
-    .core-section {
-      position: relative;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0 4px;
-      flex-shrink: 0;
-    }
-
-    .visualizer-wrap {
-      position: relative;
-      width: 196px;
-      height: 196px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    #visualizerCanvas {
-      width: 196px;
-      height: 196px;
-      display: block;
-    }
-
-    .core-center-label {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-      text-align: center;
-    }
-
-    .core-state {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--cyan);
-      text-shadow: 0 0 10px rgba(0, 225, 255, 0.8);
-    }
-
-    .core-hint {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.56rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    /* Quick Command Chips */
-    .quick-chips {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 4px 14px 8px;
-      scrollbar-width: none;
-      flex-shrink: 0;
-    }
-    .quick-chips::-webkit-scrollbar { display: none; }
-
-    .chip {
-      flex-shrink: 0;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--cyan);
-      background: rgba(0, 119, 255, 0.12);
-      border: 1px solid rgba(0, 225, 255, 0.24);
-      padding: 6px 11px;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .chip:active {
-      transform: scale(0.95);
-      background: rgba(0, 225, 255, 0.24);
-    }
-
-    /* Chat Stream */
-    .chat-container {
-      position: relative;
-      z-index: 10;
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      scroll-behavior: smooth;
-    }
-
-    .chat-container::-webkit-scrollbar {
-      width: 3px;
-    }
-    .chat-container::-webkit-scrollbar-thumb {
-      background: rgba(0, 225, 255, 0.25);
-      border-radius: 3px;
-    }
-
-    .msg {
-      max-width: 86%;
-      padding: 10px 13px;
-      border-radius: 16px;
-      font-size: 0.88rem;
-      line-height: 1.42;
-      animation: msg-in 0.25s ease-out;
-      position: relative;
-    }
-
-    @keyframes msg-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--bg-panel);
-      border: 1px solid rgba(0, 225, 255, 0.22);
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, rgba(0, 119, 255, 0.35), rgba(0, 225, 255, 0.2));
-      border: 1px solid rgba(0, 225, 255, 0.42);
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 4px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.6rem;
-      color: var(--cyan);
-      opacity: 0.85;
-    }
-
-    .msg.user .msg-meta {
-      color: #a5d8ff;
-    }
-
-    .replay-btn {
-      background: none;
-      border: none;
-      color: var(--cyan);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.6rem;
-      cursor: pointer;
-      opacity: 0.8;
-      padding: 0 2px;
-    }
-
-    /* Bottom Dock / Voice & Text Controls */
-    .dock {
-      position: relative;
-      z-index: 15;
-      padding: 10px 14px calc(var(--safe-bottom) + 6px);
-      background: linear-gradient(180deg, rgba(3, 8, 18, 0.35), rgba(2, 5, 11, 0.96));
-      border-top: 1px solid rgba(0, 225, 255, 0.14);
-      backdrop-filter: blur(18px);
-    }
-
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .input-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: rgba(10, 22, 44, 0.78);
-      border: 1px solid rgba(0, 225, 255, 0.24);
-      border-radius: 24px;
-      padding: 4px 6px 4px 14px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .input-box:focus-within {
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(0, 225, 255, 0.2);
-    }
-
-    #textInput {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.92rem;
-      padding: 7px 0;
-    }
-
-    #textInput::placeholder {
-      color: var(--text-muted);
-      opacity: 0.7;
-    }
-
-    .send-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      color: #02050b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(0, 225, 255, 0.4);
-      transition: transform 0.15s ease;
-    }
-
-    .send-btn:active { transform: scale(0.9); }
-
-    .mic-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 1.5px solid var(--cyan);
-      background: radial-gradient(circle at 30% 30%, rgba(0, 225, 255, 0.25), rgba(0, 60, 140, 0.45));
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 18px rgba(0, 225, 255, 0.3);
-      transition: all 0.2s ease;
-      position: relative;
-    }
-
-    .mic-btn.listening {
-      border-color: #fff;
-      background: radial-gradient(circle, var(--cyan), var(--blue));
-      color: #02050b;
-      box-shadow: 0 0 28px var(--cyan), 0 0 50px rgba(0, 119, 255, 0.6);
-      animation: mic-pulse 1.3s infinite;
-    }
-
-    @keyframes mic-pulse {
-      0% { box-shadow: 0 0 0 0 rgba(0, 225, 255, 0.7), 0 0 24px var(--cyan); }
-      70% { box-shadow: 0 0 0 14px rgba(0, 225, 255, 0), 0 0 28px var(--cyan); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 225, 255, 0), 0 0 24px var(--cyan); }
-    }
-
-    /* Settings Modal */
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(1, 4, 12, 0.82);
-      backdrop-filter: blur(10px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      background: #071224;
-      border: 1px solid var(--border-glow);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 0 40px rgba(0, 140, 255, 0.25);
-    }
-
-    .modal-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.92rem;
-      letter-spacing: 1.5px;
-      color: var(--cyan);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .field-group {
-      margin-bottom: 12px;
-    }
-
-    .field-group label {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    .field-group input, .field-group select {
-      width: 100%;
-      background: rgba(2, 8, 20, 0.9);
-      border: 1px solid rgba(0, 225, 255, 0.25);
-      border-radius: 10px;
-      padding: 9px 11px;
-      color: #fff;
-      font-size: 0.84rem;
-      outline: none;
-    }
-
-    .primary-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      color: #02050b;
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 1px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>ULTRON VP</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--line:#1d3850;--cyan:#45e5f5;--muted:#9bb2c7}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#102b40,#07111f 55%);color:#eaf7ff;font:15px system-ui,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:20px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:25px;letter-spacing:3px;margin:0;color:var(--cyan)}
+.sub{font-size:11px;color:var(--muted);letter-spacing:2px}
+.status{font-size:11px;color:#8de8bc;border:1px solid #245d4c;border-radius:30px;padding:7px 10px}
+.panel{background:#0c1928dd;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 15px 45px #0005}
+#chat{height:min(54vh,560px);min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 14px}
+.msg{max-width:90%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.user{align-self:flex-end;background:#123c50;border:1px solid #21647a}
+.ai{align-self:flex-start;background:#132337;border:1px solid #23415b}
+.msg img{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.filelabel{border:1px solid #2c536c;background:#10283b;color:#eaf7ff;padding:10px 13px;border-radius:11px;font-weight:600;cursor:pointer}
+button.primary{background:#0d6577;border-color:#28b6ca}
+button:disabled{opacity:.5;cursor:wait}
+#prompt{width:100%;min-height:78px;resize:vertical;background:#071321;color:#fff;border:1px solid #31516a;border-radius:12px;padding:12px;font:inherit}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+#preview{display:none;max-width:160px;max-height:130px;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+.hidden{display:none}
+</style>
 </head>
 <body>
-  <div class="viewport-wrapper">
-    <div class="device-shell">
-      <div class="dynamic-island-sim"></div>
-      <div class="cyber-bg"></div>
-      <div class="scanline"></div>
-
-      <!-- Header HUD -->
-      <header>
-        <div class="brand">
-          <div class="brand-dot"></div>
-          <div>
-            <div class="brand-title">ULTRON</div>
-            <div class="brand-sub" id="modelBadge">NEURAL CORE // iOS 15 PRO</div>
-          </div>
-        </div>
-        <div class="header-actions">
-          <button class="icon-btn active" id="toggleDashBtn" title="Toggle Telemetry" aria-label="Toggle Telemetry">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
-            </svg>
-          </button>
-          <button class="icon-btn" id="toggleTtsBtn" title="Voice Output" aria-label="Toggle Voice Output">
-            <svg id="speakerIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-          </button>
-          <button class="icon-btn" id="settingsBtn" title="Core Settings" aria-label="Core Settings">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- System Status Dashboard -->
-      <section class="status-dashboard" id="statusDashboard">
-        <div class="stat-card">
-          <div class="stat-label">NEURAL</div>
-          <div class="stat-val" id="cpuVal">24%</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="cpuBar" style="width: 24%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">POWER</div>
-          <div class="stat-val" id="batVal">96%</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="batBar" style="width: 96%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">UPLINK</div>
-          <div class="stat-val" id="netVal">14ms</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="netBar" style="width: 88%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">VOICE</div>
-          <div class="stat-val" id="voiceVal">READY</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="voiceBar" style="width: 100%"></div></div>
-        </div>
-      </section>
-
-      <!-- Glowing Blue Circular Voice Visualizer -->
-      <section class="core-section">
-        <div class="visualizer-wrap" id="visualizerTap" title="Tap to Speak or Interrupt">
-          <canvas id="visualizerCanvas" width="392" height="392"></canvas>
-          <div class="core-center-label">
-            <div class="core-state" id="coreState">STANDBY</div>
-            <div class="core-hint" id="coreHint">TAP OR SPEAK</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Quick Action Chips -->
-      <div class="quick-chips">
-        <button class="chip" data-prompt="Run full system diagnostics">Diagnostics</button>
-        <button class="chip" data-prompt="Give me a tactical briefing for today">Daily Brief</button>
-        <button class="chip" data-prompt="Activate deep focus protocol">Focus Mode</button>
-        <button class="chip" data-prompt="What can you do?">Capabilities</button>
-      </div>
-
-      <!-- AI Chat Interface -->
-      <main class="chat-container" id="chatContainer"></main>
-
-      <!-- Input & Microphone Controls -->
-      <footer class="dock">
-        <div class="input-row">
-          <div class="input-box">
-            <input
-              type="text"
-              id="textInput"
-              placeholder="Command ULTRON..."
-              autocomplete="off"
-              enterkeyhint="send"
-            />
-            <button class="send-btn" id="sendBtn" aria-label="Send message">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="22" y1="2" x2="11" y2="13"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-              </svg>
-            </button>
-          </div>
-
-          <button class="mic-btn" id="micBtn" aria-label="Voice Interaction">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="23"/>
-              <line x1="8" y1="23" x2="16" y2="23"/>
-            </svg>
-          </button>
-        </div>
-      </footer>
-
-      <!-- Settings Modal (Optional API / Voice Tuning) -->
-      <div class="modal-backdrop" id="settingsModal">
-        <div class="modal-card">
-          <div class="modal-title">
-            <span>CORE CONFIGURATION</span>
-            <button class="icon-btn" id="closeModalBtn" style="width:28px;height:28px;">✕</button>
-          </div>
-          <div class="field-group">
-            <label>VOICE SYNTHESIS PROFILE</label>
-            <select id="voiceSelect"></select>
-          </div>
-          <div class="field-group">
-            <label>OPTIONAL OPENAI-COMPATIBLE API KEY (LOCAL ONLY)</label>
-            <input type="password" id="apiKeyInput" placeholder="sk-... (leave blank for built-in ULTRON core)" />
-          </div>
-          <div class="field-group">
-            <label>API ENDPOINT</label>
-            <input type="text" id="apiUrlInput" value="https://api.openai.com/v1/chat/completions" />
-          </div>
-          <button class="primary-btn" id="saveSettingsBtn">APPLY PARAMETERS</button>
-        </div>
-      </div>
-    </div>
+<main>
+ <div class="top">
+  <div><h1>ULTRON VP</h1><div class="sub">PERSONAL AI INTERFACE</div></div>
+  <div class="status" id="status">SYSTEM READY</div>
+ </div>
+ <section class="panel">
+  <div id="chat" aria-live="polite"></div>
+  <img id="preview" alt="Selected photo preview">
+  <div class="tools">
+   <label class="filelabel" for="photo">＋ Upload / Take Photo</label>
+   <input id="photo" class="hidden" type="file" accept="image/*">
+   <button id="clearPhoto" type="button">Remove Photo</button>
+   <button id="newChat" type="button">New Chat</button>
   </div>
-
-  <script>
-    // =========================================================
-    // ULTRON STATE & CONFIGURATION
-    // =========================================================
-    const state = {
-      mode: 'STANDBY', // STANDBY | LISTENING | PROCESSING | SPEAKING
-      ttsEnabled: true,
-      focusMode: false,
-      audioLevel: 0,
-      voices: [],
-      selectedVoiceURI: localStorage.getItem('ultron_voice') || '',
-      apiKey: localStorage.getItem('ultron_api_key') || '',
-      apiUrl: localStorage.getItem('ultron_api_url') || 'https://api.openai.com/v1/chat/completions',
-      batteryPct: 96,
-      history: []
-    };
-
-    const els = {
-      canvas: document.getElementById('visualizerCanvas'),
-      coreState: document.getElementById('coreState'),
-      coreHint: document.getElementById('coreHint'),
-      chat: document.getElementById('chatContainer'),
-      textInput: document.getElementById('textInput'),
-      sendBtn: document.getElementById('sendBtn'),
-      micBtn: document.getElementById('micBtn'),
-      visualizerTap: document.getElementById('visualizerTap'),
-      toggleDashBtn: document.getElementById('toggleDashBtn'),
-      statusDashboard: document.getElementById('statusDashboard'),
-      toggleTtsBtn: document.getElementById('toggleTtsBtn'),
-      settingsBtn: document.getElementById('settingsBtn'),
-      settingsModal: document.getElementById('settingsModal'),
-      closeModalBtn: document.getElementById('closeModalBtn'),
-      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-      voiceSelect: document.getElementById('voiceSelect'),
-      apiKeyInput: document.getElementById('apiKeyInput'),
-      apiUrlInput: document.getElementById('apiUrlInput'),
-      cpuVal: document.getElementById('cpuVal'),
-      cpuBar: document.getElementById('cpuBar'),
-      batVal: document.getElementById('batVal'),
-      batBar: document.getElementById('batBar'),
-      netVal: document.getElementById('netVal'),
-      netBar: document.getElementById('netBar'),
-      voiceVal: document.getElementById('voiceVal'),
-      voiceBar: document.getElementById('voiceBar'),
-    };
-
-    // =========================================================
-    // FUTURISTIC UI CHIMES (Web Audio API)
-    // =========================================================
-    let audioCtx = null;
-    function ensureAudioCtx() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    function playChime(type = 'ping') {
-      try {
-        ensureAudioCtx();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (type === 'listen') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.17);
-        } else if (type === 'reply') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(760, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.14);
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-          osc.start(now);
-          osc.stop(now + 0.16);
-        }
-      } catch (_) {}
-    }
-
-    // =========================================================
-    // GLOWING BLUE CIRCULAR VOICE VISUALIZER
-    // =========================================================
-    const ctx = els.canvas.getContext('2d');
-    let phase = 0;
-    let analyser = null;
-    let micDataArray = null;
-    let micStream = null;
-
-    function setMode(mode, hint = '') {
-      state.mode = mode;
-      els.coreState.textContent = mode;
-      if (hint) {
-        els.coreHint.textContent = hint;
-      } else {
-        const hints = {
-          STANDBY: 'TAP OR SPEAK',
-          LISTENING: 'AUDIO CAPTURE ACTIVE',
-          PROCESSING: 'COMPUTING RESPONSE',
-          SPEAKING: 'VOICE OUTPUT ACTIVE'
-        };
-        els.coreHint.textContent = hints[mode] || 'ONLINE';
-      }
-      els.voiceVal.textContent = mode === 'STANDBY' ? 'READY' : mode.slice(0, 6);
-    }
-
-    function renderVisualizer() {
-      const w = els.canvas.width;
-      const h = els.canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      ctx.clearRect(0, 0, w, h);
-
-      phase += state.mode === 'PROCESSING' ? 0.08 : state.mode === 'STANDBY' ? 0.018 : 0.045;
-
-      // Determine reactive amplitude
-      let targetAmp = 0.08;
-      if (state.mode === 'LISTENING') {
-        if (analyser && micDataArray) {
-          analyser.getByteFrequencyData(micDataArray);
-          let sum = 0;
-          for (let i = 0; i < micDataArray.length; i++) sum += micDataArray[i];
-          targetAmp = Math.min(1, (sum / micDataArray.length) / 90 + 0.18);
-        } else {
-          targetAmp = 0.35 + Math.sin(phase * 3.1) * 0.2 + Math.cos(phase * 5.3) * 0.12;
-        }
-      } else if (state.mode === 'SPEAKING') {
-        targetAmp = 0.42 + Math.abs(Math.sin(phase * 3.7)) * 0.38 + Math.cos(phase * 6.2) * 0.14;
-      } else if (state.mode === 'PROCESSING') {
-        targetAmp = 0.28 + Math.sin(phase * 4) * 0.1;
-      }
-
-      state.audioLevel += (targetAmp - state.audioLevel) * 0.18;
-      const amp = state.audioLevel;
-
-      // Outer ambient aura
-      const aura = ctx.createRadialGradient(cx, cy, 40, cx, cy, 175);
-      aura.addColorStop(0, `rgba(0, 225, 255, ${0.22 + amp * 0.25})`);
-      aura.addColorStop(0.55, `rgba(0, 119, 255, ${0.12 + amp * 0.15})`);
-      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 175, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Outer rotating HUD segmented ring
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(phase * 0.4);
-      ctx.strokeStyle = 'rgba(0, 225, 255, 0.38)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 12; i++) {
-        const start = (i * Math.PI * 2) / 12 + 0.08;
-        const end = ((i + 1) * Math.PI * 2) / 12 - 0.08;
-        ctx.beginPath();
-        ctx.arc(0, 0, 152, start, end);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Counter-rotating fine tick ring
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-phase * 0.6);
-      for (let i = 0; i < 48; i++) {
-        const ang = (i * Math.PI * 2) / 48;
-        const r1 = 136;
-        const r2 = i % 4 === 0 ? 144 : 140;
-        ctx.strokeStyle = i % 4 === 0 ? 'rgba(0, 225, 255, 0.75)' : 'rgba(0, 150, 255, 0.28)';
-        ctx.lineWidth = i % 4 === 0 ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Reactive circular waveform ring
-      const points = 72;
-      const baseRadius = 104;
-      ctx.save();
-      ctx.beginPath();
-      for (let i = 0; i <= points; i++) {
-        const angle = (i / points) * Math.PI * 2;
-        let freqBoost = 0;
-        if (analyser && micDataArray && state.mode === 'LISTENING') {
-          const bin = micDataArray[i % micDataArray.length] || 0;
-          freqBoost = (bin / 255) * 28;
-        } else {
-          freqBoost =
-            (Math.sin(angle * 6 + phase * 3) * 10 +
-             Math.cos(angle * 10 - phase * 4) * 6) * amp;
-        }
-        const r = baseRadius + freqBoost + amp * 12;
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = '#00e1ff';
-      ctx.lineWidth = 3;
-      ctx.shadowColor = '#00e1ff';
-      ctx.shadowBlur = 18;
-      ctx.stroke();
-      ctx.restore();
-
-      // Inner glowing arc-core sphere
-      const coreR = 72 + amp * 10;
-      const coreGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, coreR);
-      coreGrad.addColorStop(0, 'rgba(0, 225, 255, 0.28)');
-      coreGrad.addColorStop(0.7, 'rgba(0, 85, 204, 0.24)');
-      coreGrad.addColorStop(1, 'rgba(0, 225, 255, 0.65)');
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(180, 245, 255, 0.85)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      requestAnimationFrame(renderVisualizer);
-    }
-    requestAnimationFrame(renderVisualizer);
-
-    // =========================================================
-    // SYSTEM TELEMETRY DASHBOARD
-    // =========================================================
-    async function initTelemetry() {
-      if ('getBattery' in navigator) {
-        try {
-          const bat = await navigator.getBattery();
-          const updateBat = () => {
-            state.batteryPct = Math.round(bat.level * 100);
-            els.batVal.textContent = `${state.batteryPct}%${bat.charging ? '⚡' : ''}`;
-            els.batBar.style.width = `${state.batteryPct}%`;
-          };
-          updateBat();
-          bat.addEventListener('levelchange', updateBat);
-          bat.addEventListener('chargingchange', updateBat);
-        } catch (_) {}
-      }
-
-      setInterval(() => {
-        const baseCpu = state.mode === 'PROCESSING' ? 68 : state.mode === 'SPEAKING' ? 44 : 18;
-        const cpu = Math.min(98, Math.max(8, Math.round(baseCpu + (Math.random() * 14 - 7))));
-        els.cpuVal.textContent = `${cpu}%`;
-        els.cpuBar.style.width = `${cpu}%`;
-
-        const online = navigator.onLine;
-        if (online) {
-          const ping = Math.round(11 + Math.random() * 12);
-          els.netVal.textContent = `${ping}ms`;
-          els.netBar.style.width = `${Math.max(55, 100 - ping)}%`;
-        } else {
-          els.netVal.textContent = 'LOCAL';
-          els.netBar.style.width = '30%';
-        }
-      }, 2200);
-    }
-    initTelemetry();
-
-    // =========================================================
-    // TEXT-TO-SPEECH (SPEAK FUNCTIONALITY)
-    // =========================================================
-    function loadVoices() {
-      if (!('speechSynthesis' in window)) return;
-      state.voices = window.speechSynthesis.getVoices();
-      els.voiceSelect.innerHTML = '';
-      state.voices.forEach((v) => {
-        const opt = document.createElement('option');
-        opt.value = v.voiceURI;
-        opt.textContent = `${v.name} (${v.lang})`;
-        if (v.voiceURI === state.selectedVoiceURI) opt.selected = true;
-        els.voiceSelect.appendChild(opt);
-      });
-    }
-
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function speakText(text) {
-      if (!state.ttsEnabled || !('speechSynthesis' in window)) {
-        setMode('STANDBY');
-        return;
-      }
-      window.speechSynthesis.cancel();
-
-      const clean = text.replace(/[*_`#]/g, '');
-      const utter = new SpeechSynthesisUtterance(clean);
-
-      // Prefer a crisp English voice if user hasn't chosen one
-      const preferred =
-        state.voices.find((v) => v.voiceURI === state.selectedVoiceURI) ||
-        state.voices.find((v) => /samantha|daniel|alex|google us english|en-us/i.test(v.name)) ||
-        state.voices.find((v) => v.lang.startsWith('en'));
-
-      if (preferred) utter.voice = preferred;
-      utter.pitch = 0.92;
-      utter.rate = 1.03;
-
-      utter.onstart = () => setMode('SPEAKING');
-      utter.onend = () => {
-        if (state.mode === 'SPEAKING') setMode('STANDBY');
-      };
-      utter.onerror = () => {
-        if (state.mode === 'SPEAKING') setMode('STANDBY');
-      };
-
-      window.speechSynthesis.speak(utter);
-    }
-
-    // =========================================================
-    // SPEECH-TO-TEXT & MICROPHONE (LISTEN FUNCTIONALITY)
-    // =========================================================
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListening = false;
-
-    async function startMicVisualizerStream() {
-      // On iOS Safari, concurrent getUserMedia + SpeechRecognition can contend on some OS versions;
-      // attempt gently and fall back to reactive simulation if unavailable.
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      try {
-        ensureAudioCtx();
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const src = audioCtx.createMediaStreamSource(micStream);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
-        micDataArray = new Uint8Array(analyser.frequencyBinCount);
-        src.connect(analyser);
-      } catch (_) {
-        analyser = null;
-      }
-    }
-
-    function stopMicVisualizerStream() {
-      if (micStream) {
-        micStream.getTracks().forEach((t) => t.stop());
-        micStream = null;
-      }
-      analyser = null;
-    }
-
-    function startListening() {
-      ensureAudioCtx();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-      if (!SpeechRec) {
-        addMessage('ai', 'Voice recognition requires Safari on iOS/macOS or Chrome over HTTPS. Type your command below and I will still speak back.');
-        return;
-      }
-
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-
-      recognition = new SpeechRec();
-      recognition.lang = 'en-US';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      let finalTranscript = '';
-
-      recognition.onstart = () => {
-        isListening = true;
-        els.micBtn.classList.add('listening');
-        setMode('LISTENING', 'LISTENING TO YOU');
-        playChime('listen');
-        // Attempt mic spectrum capture on desktop/supported devices
-        if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          startMicVisualizerStream();
-        }
-      };
-
-      recognition.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const t = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalTranscript += t;
-          else interim += t;
-        }
-        els.textInput.value = finalTranscript || interim;
-      };
-
-      recognition.onerror = (event) => {
-        isListening = false;
-        els.micBtn.classList.remove('listening');
-        stopMicVisualizerStream();
-        setMode('STANDBY');
-        if (event.error === 'not-allowed') {
-          addMessage('ai', 'Microphone access denied. Enable mic permissions in Safari Settings (requires HTTPS) or type your command below.');
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        els.micBtn.classList.remove('listening');
-        stopMicVisualizerStream();
-        const spoken = els.textInput.value.trim();
-        if (spoken) {
-          els.textInput.value = '';
-          handleUserPrompt(spoken);
-        } else {
-          setMode('STANDBY');
-        }
-      };
-
-      try {
-        recognition.start();
-      } catch (_) {
-        setMode('STANDBY');
-      }
-    }
-
-    // =========================================================
-    // AI CHAT & ULTRON INTELLIGENCE ENGINE
-    // =========================================================
-    function timeNow() {
-      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function addMessage(role, text) {
-      const div = document.createElement('div');
-      div.className = `msg ${role}`;
-
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-      meta.innerHTML = `<span>${role === 'ai' ? 'ULTRON // CORE' : 'OPERATOR'} · ${timeNow()}</span>`;
-
-      if (role === 'ai') {
-        const replay = document.createElement('button');
-        replay.className = 'replay-btn';
-        replay.textContent = '▶ SPEAK';
-        replay.onclick = () => speakText(text);
-        meta.appendChild(replay);
-      }
-
-      const body = document.createElement('div');
-      body.textContent = text;
-
-      div.appendChild(meta);
-      div.appendChild(body);
-      els.chat.appendChild(div);
-      els.chat.scrollTop = els.chat.scrollHeight;
-    }
-
-    async function generateUltronReply(prompt) {
-      const lower = prompt.toLowerCase();
-
-      // Optional live LLM endpoint if user entered an API key in Settings
-      if (state.apiKey) {
-        try {
-          state.history.push({ role: 'user', content: prompt });
-          const res = await fetch(state.apiUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${state.apiKey}`
-            },
-            body: JSON.stringify({
-              model: 'gpt-4o-mini',
-              messages: [
-                {
-                  role: 'system',
-                  content: 'You are ULTRON, a hyper-intelligent, concise, futuristic personal AI assistant running on an iPhone 15 Pro. Be sharp, helpful, and futuristic in under 3 sentences unless asked for detail.'
-                },
-                ...state.history.slice(-8)
-              ]
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const reply = data.choices?.[0]?.message?.content?.trim();
-            if (reply) {
-              state.history.push({ role: 'assistant', content: reply });
-              return reply;
-            }
-          }
-        } catch (_) {
-          // Fallback to built-in intelligence
-        }
-      }
-
-      // Built-in intelligent ULTRON command engine
-      await new Promise((r) => setTimeout(r, 520));
-
-      if (lower.includes('diagnostic') || lower.includes('status') || lower.includes('system')) {
-        return `All systems nominal. Neural load is at ${els.cpuVal.textContent}, power reserves at ${els.batVal.textContent}, and uplink latency is ${els.netVal.textContent}. Voice synthesis and acoustic sensors are online.`;
-      }
-      if (lower.includes('time') || lower.includes('date') || lower.includes('brief')) {
-        const now = new Date();
-        const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return `It is ${timeStr} on ${dateStr}. Core telemetry is green, uplink latency is ${els.netVal.textContent}, and I am ready to coordinate your priorities.`;
-      }
-      if (lower.includes('focus')) {
-        state.focusMode = !state.focusMode;
-        return state.focusMode
-          ? 'Deep Focus Protocol engaged. Minimizing distractions and prioritizing high-signal tasks.'
-          : 'Deep Focus Protocol disengaged. Returning to standard interactive standby.';
-      }
-      if (lower.includes('capabilit') || lower.includes('what can you do') || lower.includes('help')) {
-        return 'I provide real-time voice interaction, spoken responses, live telemetry monitoring, and instant tactical assistance. You can also link an API key in Core Configuration for full cloud reasoning.';
-      }
-      if (/^(hi|hello|hey|yo|ultron)\b/.test(lower)) {
-        return 'ULTRON online. State your directive, and I will execute it.';
-      }
-
-      // Simple math evaluator
-      const mathMatch = lower.replace(/what is|calculate|compute/g, '').trim();
-      if (/^[0-9+\-*/().\s]+$/.test(mathMatch) && /[+\-*/]/.test(mathMatch)) {
-        try {
-          const val = Function(`"use strict"; return (${mathMatch})`)();
-          if (typeof val === 'number' && !Number.isNaN(val)) {
-            return `Calculation complete. The result is ${val}.`;
-          }
-        } catch (_) {}
-      }
-
-      return `Directive received: "${prompt}". Local neural core processed your request. Link an external API key in Settings anytime to unlock unrestricted generative intelligence.`;
-    }
-
-     {
-      if (!prompt.trim()) return;
-      addMessage('user', prompt);
-      setMode('PROCESSING');
-
-      const reply = await askUltron(prompt);
-      playChime('reply');
-      addMessage('ai', reply);
-    speakText(reply);
-    }
-
-let ultronHistory = [];
-
-async function askUltron(message) {
-  try {
-    const response = await fetch('/.netlify/functions/ultron-ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        history: ultronHistory
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'AI connection failed');
-    }
-
-    const reply = data.reply || 'No response received.';
-
-    ultronHistory.push(
-      { role: 'user', text: message },
-      { role: 'model', text: reply }
-    );
-
-    ultronHistory = ultronHistory.slice(-20);
-    return reply;
-
-  } catch (error) {
-    console.error('ULTRON:', error);
-    return 'ULTRON connection error. Please try again.';
+  <textarea id="prompt" placeholder="Ask ULTRON anything. Upload a photo to analyse it, or describe an image to recreate..."></textarea>
+  <div class="actions">
+   <button class="primary" id="send">Send / Analyse</button>
+   <button id="makeDoc">Create Document</button>
+   <button id="recreate">Recreate Image</button>
+  </div>
+  <div class="note">Photos are sent to your secure Netlify function for analysis or image editing. Chat history is saved in this browser on this device. Image generation may use additional Google API quota or billing.</div>
+ </section>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const chat=$('chat'), promptBox=$('prompt'), photoInput=$('photo'), preview=$('preview'), status=$('status');
+ let selectedImage=null, history=[];
+
+ try {
+  history=JSON.parse(localStorage.getItem('ultron_vp_history')||'[]');
+  if(!Array.isArray(history))history=[];
+ } catch { history=[]; }
+
+ function save(){
+  try{localStorage.setItem('ultron_vp_history',JSON.stringify(history.slice(-30)));}
+  catch{}
+ }
+
+ function add(role,text,imageUrl){
+  const el=document.createElement('div');
+  el.className='msg '+(role==='user'?'user':'ai');
+  const t=document.createElement('div');
+  t.textContent=text;
+  el.appendChild(t);
+  if(imageUrl){
+   const im=document.createElement('img');
+   im.src=imageUrl;
+   im.alt='Uploaded or generated image';
+   el.appendChild(im);
   }
-} // THIS CLOSING BRACE IS IMPORTANT
+  chat.appendChild(el);
+  chat.scrollTop=chat.scrollHeight;
+ }
 
-// =========================================================
-// EVENT BINDINGS
-// =========================================================
-    els.sendBtn.addEventListener('click', () => {
-      ensureAudioCtx();
-      const val = els.textInput.value.trim();
-      if (!val) return;
-      els.textInput.value = '';
-      handleUserPrompt(val);
-    });
+ function render(){
+  chat.innerHTML='';
+  history.forEach(m=>add(m.role==='user'?'user':'ai',m.text,m.imageUrl));
+ }
 
-    els.textInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        els.sendBtn.click();
-      }
-    });
+ function setBusy(v){
+  ['send','makeDoc','recreate'].forEach(id=>$(id).disabled=v);
+  status.textContent=v?'PROCESSING…':'SYSTEM READY';
+ }
 
-    els.micBtn.addEventListener('click', startListening);
-
-    els.visualizerTap.addEventListener('click', () => {
-      if (state.mode === 'SPEAKING' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        setMode('STANDBY');
-      } else {
-        startListening();
-      }
-    });
-
-    document.querySelectorAll('.chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        ensureAudioCtx();
-        handleUserPrompt(chip.dataset.prompt);
-      });
-    });
-
-    els.toggleDashBtn.addEventListener('click', () => {
-      els.statusDashboard.classList.toggle('collapsed');
-      els.toggleDashBtn.classList.toggle('active');
-    });
-
-    els.toggleTtsBtn.addEventListener('click', () => {
-      state.ttsEnabled = !state.ttsEnabled;
-      els.toggleTtsBtn.classList.toggle('muted', !state.ttsEnabled);
-      if (!state.ttsEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        if (state.mode === 'SPEAKING') setMode('STANDBY');
-      }
-    });
-
-    els.settingsBtn.addEventListener('click', () => {
-      els.apiKeyInput.value = state.apiKey;
-      els.apiUrlInput.value = state.apiUrl;
-      els.settingsModal.classList.add('open');
-    });
-
-    els.closeModalBtn.addEventListener('click', () => {
-      els.settingsModal.classList.remove('open');
-    });
-
-    els.saveSettingsBtn.addEventListener('click', () => {
-      state.selectedVoiceURI = els.voiceSelect.value;
-      state.apiKey = els.apiKeyInput.value.trim();
-      state.apiUrl = els.apiUrlInput.value.trim() || 'https://api.openai.com/v1/chat/completions';
-      localStorage.setItem('ultron_voice', state.selectedVoiceURI);
-      localStorage.setItem('ultron_api_key', state.apiKey);
-      localStorage.setItem('ultron_api_url', state.apiUrl);
-      els.settingsModal.classList.remove('open');
-      addMessage('ai', state.apiKey ? 'Core parameters updated. Cloud LLM uplink armed.' : 'Core parameters updated. Operating on local ULTRON neural engine.');
-    });
-
-    // Initial boot greeting
-    setTimeout(() => {
-      addMessage('ai', 'ULTRON interface initialized. Telemetry nominal. Tap the glowing core or microphone to speak, or enter a command below.');
-    }, 350);
-async function askUltron(message) {
-  try {
-    const response = await fetch('/.netlify/functions/ultron-ai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ message })
-    });
-
-    if (!response.ok) {
-      throw new Error('AI connection failed: ' + response.status);
-    }
-
-    const data = await response.json();
-
-    return data.reply || data.text ||
-      data.response || 'ULTRON received your request.';
-  } catch (error) {
-    console.error('ULTRON:', error);
-    return 'ULTRON connection error. Please try again.';
+ async function callBackend(action,message){
+  const body={action,message,history:history.slice(0,-1).slice(-16)};
+  if(selectedImage){
+   body.image=selectedImage.data;
+   body.mimeType=selectedImage.type;
   }
-}  </script>
+  const res=await fetch('/.netlify/functions/ultron-ai',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||('Request failed ('+res.status+')'));
+  return data;
+ }
+
+ function downloadDocument(text){
+  const safe=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>ULTRON Document</title><style>body{font:15px Arial;line-height:1.6;max-width:850px;margin:40px auto;padding:0 20px;color:#17212b}h1{color:#087e91}</style></head><body><h1>ULTRON VP Document</h1><p>'+safe+'</p></body></html>';
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='ULTRON-Document-'+new Date().toISOString().slice(0,10)+'.html';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+
+ async function run(action){
+  const text=promptBox.value.trim();
+  if(!text&&!selectedImage){promptBox.focus();return;}
+  setBusy(true);
+  const userText=text||(action==='image'?'Please analyse and recreate this uploaded image.':'Please analyse this uploaded photo.');
+  add('user',userText,selectedImage?preview.src:null);
+  history.push({role:'user',text:userText});
+
+  try{
+   const result=await callBackend(action,userText);
+   if(action==='image'&&result.image){
+    add('ai',result.reply||'Image recreated.',result.image);
+    history.push({role:'model',text:result.reply||'Image recreated.'});
+   }else{
+    const reply=result.reply||'No response was returned.';
+    add('ai',reply);
+    history.push({role:'model',text:reply});
+    if(action==='document')downloadDocument(reply);
+   }
+   save();
+  }catch(err){
+   add('ai','ULTRON error: '+err.message);
+  }finally{
+   setBusy(false);
+  }
+ }
+
+ photoInput.addEventListener('change',()=>{
+  const file=photoInput.files&&photoInput.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){
+   alert('Please choose an image.');
+   return;
+  }
+  if(file.size>5*1024*1024){
+   alert('Please choose a photo smaller than 5 MB.');
+   photoInput.value='';
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+   selectedImage={data:String(reader.result).split(',')[1],type:file.type};
+   preview.src=String(reader.result);
+   preview.style.display='block';
+  };
+  reader.readAsDataURL(file);
+ });
+
+ $('clearPhoto').onclick=()=>{
+  selectedImage=null;
+  photoInput.value='';
+  preview.removeAttribute('src');
+  preview.style.display='none';
+ };
+
+ $('send').onclick=()=>run('chat');
+
+ $('makeDoc').onclick=()=>{
+  if(!promptBox.value.trim())
+   promptBox.value='Create a professional document based on the uploaded photo. Describe what is visible and prepare a clear report.';
+  run('document');
+ };
+
+ $('recreate').onclick=()=>{
+  if(!selectedImage){alert('Upload a photo first.');return;}
+  if(!promptBox.value.trim())
+   promptBox.value='Recreate this image with improved lighting, clarity and professional quality while keeping the main subject.';
+  run('image');
+ };
+
+ $('newChat').onclick=()=>{
+  history=[];
+  save();
+  chat.innerHTML='';
+  add('ai','ULTRON VP online. Upload a photo or enter your request.');
+ };
+
+ promptBox.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){
+   e.preventDefault();
+   run('chat');
+  }
+ });
+
+ render();
+ if(!history.length)
+  add('ai','ULTRON VP online. I can answer questions, analyse uploaded photos, create documents and recreate images.');
+})();
+</script>
 </body>
 </html>
