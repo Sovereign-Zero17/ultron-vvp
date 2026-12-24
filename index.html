@@ -2,246 +2,508 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ULTRON VP | BEYOND IMAGINATION</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<title>ULTRON VP — Beyond Imagination</title>
 <style>
-:root{--cyan:#54eaff;--blue:#168dff;--bg:#030914;--panel:#081525;--muted:#7d9caf}
+:root{
+  --bg:#050914;--panel:rgba(10,23,43,.78);--line:rgba(74,190,255,.22);
+  --cyan:#54e8ff;--blue:#398bff;--violet:#9c72ff;--text:#eaf8ff;
+  --muted:#83a6c4;--green:#48f3b0;--gold:#e9c879;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#eafaff;font-family:Inter,Arial,sans-serif;overflow-x:hidden}
-button,input{font:inherit}
-.app{min-height:100vh;display:grid;grid-template-columns:225px minmax(0,1fr);background:radial-gradient(ellipse at 58% 43%,#092b49 0%,#061426 32%,#030914 75%)}
-.sidebar{padding:25px 17px;border-right:1px solid #1a3850;background:#040d19;display:flex;flex-direction:column;gap:22px}
-.brand{font-family:Orbitron,sans-serif;font-size:23px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 18px #22caff}
-.tag{font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:var(--cyan);margin-top:7px}
-.side-label{font-size:10px;letter-spacing:2px;color:#55778e;margin:10px 0}
-.nav{display:block;width:100%;padding:12px 13px;border:1px solid transparent;background:transparent;color:#9bb4c5;text-align:left;border-radius:9px;margin:4px 0;cursor:pointer;font-size:12px}
-.nav:hover,.nav.active{background:#0c263a;border-color:#1c526d;color:#68eaff}
-.modules{display:none;padding-left:10px}
-.modules.open{display:block}
-.modules .nav{font-size:11px;padding:9px}
-.side-bottom{margin-top:auto;color:#58758a;font-size:10px;line-height:1.8}
-.main{min-width:0;padding:23px 27px 35px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #17344a;padding-bottom:17px}
-.page-title{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:#c4f6ff}
-.status{font-size:10px;letter-spacing:1px;color:#58efc1}
-.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4effbd;margin-right:8px;box-shadow:0 0 10px #4effbd}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:22px;margin-top:20px}
-.stage{min-width:0;min-height:520px;position:relative;border:1px solid #163b55;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at center,#0b3150 0%,#06182b 42%,#030b17 82%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#1b7190 1px,transparent 1px),linear-gradient(90deg,#1b7190 1px,transparent 1px);background-size:45px 45px;transform:perspective(450px) rotateX(64deg) scale(1.6) translateY(34%);transform-origin:bottom;opacity:.13;mask-image:linear-gradient(transparent,#000)}
-.stage:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,#030914 95%);pointer-events:none}
-.coreWrap{width:min(390px,75vw);aspect-ratio:1;position:relative;display:grid;place-items:center;z-index:2;cursor:pointer;transition:transform .8s}
-.coreWrap.entered{transform:scale(1.22)}
-.orbit{position:absolute;border:1px solid #42dfff88;border-radius:50%;box-shadow:0 0 17px #15baff22,inset 0 0 15px #15baff22}
-.o1{width:100%;height:42%;transform:rotate(-25deg);animation:spin 13s linear infinite}
-.o2{width:100%;height:42%;transform:rotate(35deg);animation:spin 17s linear infinite reverse}
-.o3{width:76%;height:76%;border-style:dashed;animation:spin 30s linear infinite}
-.o4{width:58%;height:58%;border-color:#9cf5ff;box-shadow:0 0 24px #26cfff55;animation:spin 20s linear infinite reverse}
-.core{width:37%;height:37%;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 28%,#fff 0%,#a8f8ff 9%,#27c9ff 25%,#0874c9 48%,#06152c 74%);box-shadow:0 0 30px #28d9ff,0 0 85px #087dff,0 0 150px #087dff66;animation:breathe 3s ease-in-out infinite}
-.core:before{content:"";position:absolute;inset:-23%;border-radius:50%;border:1px solid #7defff77;box-shadow:0 0 30px #22caff55}
-.core:after{content:"";position:absolute;inset:-52%;border-radius:50%;border:1px dashed #4edbff77;animation:spin 12s linear infinite}
-.beam{position:absolute;width:1px;height:140%;background:linear-gradient(transparent,#4feaffaa,transparent);animation:beam 4s ease-in-out infinite}
-.beam.b{transform:rotate(90deg)}
-.particle{position:absolute;width:4px;height:4px;background:#a8f7ff;border-radius:50%;box-shadow:0 0 12px #43dfff;animation:float 4s ease-in-out infinite}
-.p1{top:17%;left:24%}.p2{top:29%;right:16%;animation-delay:1s}.p3{bottom:20%;left:18%;animation-delay:2s}.p4{bottom:16%;right:24%;animation-delay:1.5s}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow-x:hidden;background:
+radial-gradient(ellipse at 50% 28%,rgba(16,85,145,.22),transparent 42%),
+radial-gradient(ellipse at 90% 80%,rgba(74,38,145,.12),transparent 40%),#050914}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#stars{position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0}
+.app{position:relative;z-index:1;max-width:1600px;margin:auto;padding:16px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+padding:10px 14px;border:1px solid var(--line);border-radius:17px;
+background:rgba(5,15,30,.8);box-shadow:0 0 35px #0876a51a;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;
+font-size:22px;font-weight:900;color:#dffaff;border:1px solid #4ddfff88;
+background:linear-gradient(145deg,#123c65,#071323);box-shadow:0 0 24px #20cfff44}
+.brand h1{font-size:19px;letter-spacing:3px;margin:0;font-weight:850}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.2px;margin-top:3px}
+.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px}
+.online{color:var(--green);letter-spacing:1px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 10px var(--green)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr) 225px;gap:14px;margin-top:14px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;
+backdrop-filter:blur(18px);box-shadow:inset 0 0 25px #1c8cbb0a,0 12px 35px #0005}
+.sidebar{padding:13px;display:flex;flex-direction:column;gap:7px}
+.section-label{font-size:9px;color:#6e9dbd;letter-spacing:2px;padding:10px 8px 5px}
+.nav{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;
+border:1px solid transparent;border-radius:11px;background:transparent;color:#a8c4db;font-size:12px}
+.nav .ico{width:22px;text-align:center;font-size:16px;color:var(--cyan)}
+.nav:hover,.nav.active{background:linear-gradient(100deg,#123a5b99,#0b1c32aa);
+border-color:#3ccfff44;color:#fff;box-shadow:inset 3px 0 var(--cyan)}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 7px 5px;
+font-size:10px;color:#779bb8;line-height:1.7}
+.center{min-width:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+.center-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--cyan)}
+.system-pill{font-size:9px;letter-spacing:1px;color:var(--green);border:1px solid #48f3b044;
+padding:6px 9px;border-radius:30px;background:#48f3b00b}
+.core-wrap{width:min(100%,520px);height:365px;position:relative;display:grid;place-items:center;
+isolation:isolate;margin:2px auto 0}
+.core-wrap:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;
+background:radial-gradient(circle,#21dfff20 0,#1769c51a 38%,transparent 70%);
+filter:blur(12px);animation:breath 4s ease-in-out infinite}
+.core{position:relative;width:220px;height:220px;border-radius:50%;display:grid;place-items:center;
+background:radial-gradient(circle at 35% 28%,#c9ffff 0,#48dfff 4%,#1676bd 15%,#09254a 38%,#040b19 68%);
+box-shadow:0 0 22px #35dfffaa,0 0 65px #168eff77,0 0 125px #694dff33,inset 0 0 32px #74eaff66;
+animation:float 5s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;inset:-20px;border:1px solid #55eaff99;
+border-radius:50%;transform:rotateX(68deg);box-shadow:0 0 18px #38cfff44}
+.core:after{inset:-42px;border-color:#9277ff88;transform:rotateY(68deg) rotateX(12deg);
+animation:spin 13s linear infinite}
+.core-inner{position:absolute;inset:22px;border-radius:50%;border:1px solid #9cf8ff66;
+box-shadow:inset 0 0 24px #30dfff44}
+.core-symbol{font-size:48px;font-weight:200;color:#d8ffff;text-shadow:0 0 25px #fff,0 0 45px var(--cyan)}
+.orbit{position:absolute;width:330px;height:330px;border:1px solid #36cfff55;border-radius:50%;
+transform:rotateX(72deg);animation:spin 19s linear infinite}
+.orbit.two{width:390px;height:270px;transform:rotateY(62deg) rotateX(18deg);
+border-color:#9b75ff55;animation-direction:reverse;animation-duration:24s}
+.orbit.three{width:450px;height:190px;transform:rotateX(78deg) rotateZ(25deg);
+border-color:#45eaff33;animation-duration:30s}
+.beam{position:absolute;width:2px;height:170px;bottom:33px;
+background:linear-gradient(transparent,#45dfffaa,transparent);filter:blur(1px)}
+.beam.left{transform:rotate(-28deg);left:20%}.beam.right{transform:rotate(28deg);right:20%}
+.core-state{position:absolute;bottom:4px;text-align:center;font-size:10px;letter-spacing:3px;
+color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+.wave{height:26px;display:flex;align-items:center;justify-content:center;gap:4px;margin:5px auto 10px}
+.wave i{display:block;width:3px;height:7px;border-radius:4px;background:var(--cyan);opacity:.7}
+body.busy .wave i,body.listening .wave i,body.speaking .wave i{animation:wave .75s ease-in-out infinite alternate}
+.wave i:nth-child(2n){animation-delay:.12s}.wave i:nth-child(3n){animation-delay:.25s}
+.metrics{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:5px 0 14px}
+.metric{padding:11px 8px;border-radius:12px;text-align:center;border:1px solid #347cae44;background:#071629aa}
+.metric b{display:block;font-size:17px;letter-spacing:1px;color:#e7fbff}
+.metric span{font-size:8px;letter-spacing:1.5px;color:#78a8c9}
+.chatbox{width:100%;min-height:245px;max-height:420px;overflow:auto;padding:13px;
+border:1px solid var(--line);border-radius:15px;background:#030b17a8;scroll-behavior:smooth}
+.welcome{text-align:center;color:#83a9c8;padding:30px 10px;font-size:12px;line-height:1.8}
+.welcome strong{display:block;font-size:17px;letter-spacing:2px;color:#dffaff;margin-bottom:7px}
+.message{display:flex;margin:10px 0;gap:8px;align-items:flex-start}
+.message.user{justify-content:flex-end}
+.bubble{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 13px;
+border:1px solid #3d8ebc55;border-radius:13px;background:#0d2740;color:#e3f6ff;
+font-size:12px;line-height:1.65}
+.user .bubble{background:#123b5a;border-color:#40cfff66}
+.message img{max-width:100%;border-radius:10px;margin-top:8px}
+.composer{width:100%;margin-top:12px;border:1px solid #3ebfe866;border-radius:15px;
+padding:8px;background:#061426;box-shadow:0 0 25px #0aa8db18}
+.composer textarea{width:100%;resize:vertical;min-height:52px;max-height:130px;border:0;
+outline:0;background:transparent;color:white;padding:9px;font-size:13px}
+.composer textarea::placeholder{color:#6688a6}
+.compose-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.toolbtn,.action{border:1px solid #3c9bc455;background:#0b2036;border-radius:9px;
+padding:8px 10px;color:#bceaff;font-size:10px}
+.toolbtn:hover,.action:hover{border-color:var(--cyan);background:#103553}
+.send{background:linear-gradient(110deg,#087bb8,#315de0);border:0;border-radius:10px;
+padding:10px 18px;color:white;font-size:11px;font-weight:750;box-shadow:0 0 18px #178bff55}
+.send:disabled{opacity:.45;cursor:wait}
+.quick-actions{width:100%;display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.rightbar{padding:13px;display:flex;flex-direction:column;gap:12px}
+.card-title{font-size:10px;letter-spacing:1.8px;color:#9cc9e8;margin-bottom:12px}
+.status-row{display:flex;justify-content:space-between;gap:8px;font-size:10px;margin:11px 0;color:#91b1ca}
+.bar{height:4px;border-radius:5px;background:#19324a;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2b91ff,#5df3ff);border-radius:5px}
+.right-card{padding:13px;border:1px solid #347cae33;border-radius:13px;background:#06142699}
+.feature{font-size:10px;color:#9bb9d0;line-height:2.1}
+.feature span{color:var(--green);margin-right:6px}
+.file-preview{display:none;width:100%;margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:10px;color:#a9cce4}
+.file-preview img{max-width:100%;max-height:150px;display:block;margin-top:8px;border-radius:8px}
+#fileInput{display:none}
+#archiveList{max-height:250px;overflow:auto}
+.archive-item{display:flex;gap:8px;align-items:center;padding:9px;border-radius:8px;
+background:#0a1b2d;margin:5px 0;font-size:10px;color:#b7d8ec}
+.archive-item button{margin-left:auto;background:none;border:0;color:#67dfff}
+.hidden{display:none!important}
+.footer{text-align:center;color:#456780;font-size:9px;letter-spacing:2px;padding:15px 0 5px}
+.toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);
+padding:11px 16px;border:1px solid #46dfff66;background:#07182a;color:#dffaff;
+border-radius:12px;font-size:11px;box-shadow:0 0 25px #14aaff33;display:none;max-width:90%}
+body.busy .core{animation:float 2s ease-in-out infinite,glow 1.2s ease-in-out infinite}
+body.listening .core{box-shadow:0 0 30px #51f3ff,0 0 100px #1a9dff99}
+body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes breathe{50%{transform:scale(1.12);filter:brightness(1.35)}}
-@keyframes beam{50%{opacity:.2}}
-@keyframes float{50%{transform:translateY(-17px);opacity:.3}}
-.stage.thinking .core{animation:breathe .7s infinite}
-.stage.speaking .core{animation:breathe .45s infinite}
-.core-caption{z-index:3;text-align:center;margin-top:4px;font-family:Orbitron,sans-serif;letter-spacing:4px;font-size:11px;color:#8defff;text-shadow:0 0 15px #1acfff}
-.core-hint{z-index:3;margin-top:9px;color:#628da7;font-size:10px;letter-spacing:1px}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;padding:0 18px 18px;z-index:3}
-.metric{border:1px solid #1a4b66;background:#071a2bcc;border-radius:11px;padding:13px 12px;min-width:0;position:relative;overflow:hidden}
-.metric:after{content:"";position:absolute;bottom:0;left:0;width:70%;height:2px;background:linear-gradient(90deg,#31dfff,transparent)}
-.metric label{display:block;color:#83aabe;font-size:9px;letter-spacing:1.6px;margin-bottom:9px}
-.metric strong{font-family:Orbitron,sans-serif;font-size:clamp(17px,2vw,24px);color:#e5fcff;text-shadow:0 0 12px #32cfff}
-.metric small{display:block;color:#638ba1;font-size:9px;margin-top:6px}
-.right{display:flex;flex-direction:column;gap:14px}
-.panel{background:#071626dd;border:1px solid #173b53;border-radius:13px;padding:17px}
-.panel h3{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:1.5px;color:#80eaff;margin:0 0 16px}
-.system-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:10px 0;border-bottom:1px solid #142c40;color:#9ab4c4}
-.system-row:last-child{border:0}
-.good{color:#58efc1}
-.chat-panel{flex:1;min-height:230px;display:flex;flex-direction:column}
-.messages{flex:1;min-height:130px;max-height:240px;overflow:auto;font-size:12px;line-height:1.6;color:#c5e3ef}
-.msg{padding:9px 10px;background:#0c263a;border-radius:8px;margin-bottom:8px;overflow-wrap:anywhere}
-.msg.user{border-left:2px solid #31cfff}
-.msg.ai{border-left:2px solid #56eab5}
-.chat-input{display:flex;gap:7px;margin-top:12px}
-.chat-input input{width:100%;min-width:0;background:#030e1a;border:1px solid #20465e;border-radius:8px;padding:11px;color:white;outline:none;font-size:12px}
-.send{border:0;background:#087eb0;color:white;padding:0 14px;border-radius:8px;cursor:pointer}
-.action{width:100%;background:#0b2538;color:#a8eaff;border:1px solid #1a526e;padding:10px;border-radius:8px;font-size:11px;cursor:pointer;margin-top:7px}
-.action:hover{background:#10405a}
-@media(max-width:900px){.workspace{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr}.chat-panel{grid-column:span 2}.stage{min-height:480px}}
-@media(max-width:600px){.app{grid-template-columns:1fr}.sidebar{padding:13px 15px;border-right:0;border-bottom:1px solid #17344a;gap:9px}.brand{font-size:20px}.side-label,.side-bottom{display:none}.sidebar nav{display:flex;gap:5px;align-items:center}.sidebar>.nav{width:auto;flex:1;font-size:10px;padding:10px 7px}.modules{position:absolute;z-index:10;background:#061626;border:1px solid #1a526e;border-radius:10px;padding:8px;top:110px;left:12px;width:190px}.main{padding:15px 12px}.workspace{margin-top:13px;gap:12px}.stage{min-height:430px}.coreWrap{width:min(310px,76vw)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 12px;gap:7px}.metric{padding:10px}.right{grid-template-columns:1fr}.chat-panel{grid-column:auto}.topbar{padding-bottom:12px}.page-title{font-size:10px}}
+@keyframes float{50%{transform:translateY(-9px) scale(1.025)}}
+@keyframes breath{50%{opacity:.5;transform:scale(1.2)}}
+@keyframes wave{to{height:24px;opacity:1}}
+@keyframes glow{50%{filter:brightness(1.5)}}
+@media(max-width:1050px){.layout{grid-template-columns:175px minmax(0,1fr)}.rightbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+.app{padding:9px}.topbar{padding:9px}.brand h1{font-size:16px}.topright{font-size:9px}
+.layout{display:flex;flex-direction:column}.sidebar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px}
+.section-label,.sidebar-foot{display:none}.nav{justify-content:center;flex-direction:column;gap:3px;padding:8px 3px;font-size:9px;text-align:center}
+.nav .ico{font-size:17px}.center{padding:11px}.core-wrap{height:315px;transform:scale(.92);margin:-5px auto}
+.core{width:185px;height:185px}.orbit{width:285px;height:285px}.orbit.two{width:330px;height:230px}
+.orbit.three{width:370px;height:160px}.metrics{gap:5px}.metric{padding:9px 3px}.metric b{font-size:15px}
+.metric span{font-size:7px}.chatbox{min-height:210px}.rightbar{display:grid;grid-template-columns:1fr 1fr}
+.right-card:last-child{grid-column:1/-1}.toolbtn{font-size:9px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
 <div class="app">
-<aside class="sidebar">
-  <div>
-    <div class="brand">ULTRON VP</div>
-    <div class="tag">BEYOND IMAGINATION</div>
+<header class="topbar">
+ <div class="brand">
+  <div class="logo">U</div>
+  <div><h1>ULTRON <span style="color:var(--cyan)">VP</span></h1>
+  <small>BEYOND IMAGINATION · PERSONAL AI</small></div>
+ </div>
+ <div class="topright"><span class="online"><i class="dot"></i>ONLINE</span><span id="clock">SYSTEM TIME</span></div>
+</header>
+
+<div class="layout">
+ <aside class="panel sidebar">
+  <div class="section-label">MAIN SYSTEM</div>
+  <button class="nav active" data-page="chat"><span class="ico">◈</span>AI Command</button>
+  <button class="nav" data-page="photo"><span class="ico">▧</span>Photo Intelligence</button>
+  <button class="nav" data-page="image"><span class="ico">✧</span>Image Studio</button>
+  <button class="nav" data-page="document"><span class="ico">▤</span>Document Studio</button>
+  <button class="nav" data-page="files"><span class="ico">▣</span>File Intelligence</button>
+  <button class="nav" data-page="archive"><span class="ico">◷</span>Chat Archive</button>
+  <div class="section-label">VOICE SYSTEM</div>
+  <button class="nav" id="voiceButton"><span class="ico">♬</span>Voice Mode</button>
+  <button class="nav" id="stopButton"><span class="ico">■</span>Stop Speaking</button>
+  <div class="section-label">SESSION</div>
+  <button class="nav" id="newChat"><span class="ico">＋</span>New Session</button>
+  <button class="nav" id="clearChat"><span class="ico">⌫</span>Clear Current</button>
+  <div class="sidebar-foot">ULTRON VP CORE<br>SECURE SESSION · LOCAL ARCHIVE<br><span style="color:var(--cyan)">DREAM · ASK · CREATE</span></div>
+ </aside>
+
+ <main class="panel center">
+  <div class="center-head">
+   <div><div class="eyebrow">NEURAL COMMAND INTERFACE</div>
+   <div style="font-size:9px;color:#7599b6;margin-top:5px">ADVANCED INTELLIGENCE SYSTEM</div></div>
+   <div class="system-pill" id="statePill">● SYSTEM READY</div>
   </div>
-  <div>
-    <div class="side-label">COMMAND CENTER</div>
-    <button class="nav active" onclick="showHome()">⌂ &nbsp; Overview</button>
-    <button class="nav" onclick="toggleModules()">▦ &nbsp; Modules <span style="float:right">⌄</span></button>
-    <div class="modules" id="modules">
-      <button class="nav" onclick="moduleInfo('AI Intelligence')">◈ AI Intelligence</button>
-      <button class="nav" onclick="moduleInfo('Voice Assistant')">◉ Voice Assistant</button>
-      <button class="nav" onclick="moduleInfo('Image Intelligence')">▧ Image Intelligence</button>
-      <button class="nav" onclick="moduleInfo('Document Studio')">▤ Document Studio</button>
-      <button class="nav" onclick="moduleInfo('File Intelligence')">▣ File Intelligence</button>
-      <button class="nav" onclick="moduleInfo('Activity Log')">◷ Activity Log</button>
-      <button class="nav" onclick="moduleInfo('System Settings')">⚙ System Settings</button>
+
+  <div class="core-wrap" id="coreWrap">
+   <div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div>
+   <div class="beam left"></div><div class="beam right"></div>
+   <div class="core"><div class="core-inner"></div><div class="core-symbol">U</div></div>
+   <div class="core-state" id="coreState">AWAITING COMMAND</div>
+  </div>
+  <div class="wave" id="wave"></div>
+
+  <div class="metrics">
+   <div class="metric"><b id="neural">23%</b><span>NEURAL</span></div>
+   <div class="metric"><b>96%</b><span>POWER</span></div>
+   <div class="metric"><b id="uplink">11ms</b><span>UPLINK</span></div>
+   <div class="metric"><b id="voiceStatus">READY</b><span>VOICE</span></div>
+  </div>
+
+  <div class="chatbox" id="chatbox" aria-live="polite">
+   <div class="welcome"><strong>ULTRON VP ONLINE</strong>
+   Intelligence connected. Your command centre is ready.<br>
+   Ask a question, upload a photo, or create something new.</div>
+  </div>
+
+  <div class="file-preview" id="filePreview"></div>
+  <div class="composer">
+   <textarea id="prompt" rows="2" placeholder="Ask ULTRON anything..."></textarea>
+   <div class="compose-bottom">
+    <div class="tools">
+     <button class="toolbtn" id="attachBtn">＋ Attach</button>
+     <button class="toolbtn" id="micBtn">🎙 Speak</button>
+     <button class="toolbtn" id="voiceToggle">Voice: ON</button>
     </div>
-    <button class="nav" onclick="newChat()">＋ &nbsp; New Chat</button>
-    <button class="nav" onclick="toggleVoice()">◖ &nbsp; Voice Output</button>
+    <button class="send" id="sendBtn">SEND ↗</button>
+   </div>
   </div>
-  <div class="side-bottom">ULTRON CORE SYSTEM<br>SECURE SESSION · VVP<br>VERSION 23.0</div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div class="page-title">NEURAL COMMAND INTERFACE</div>
-    <div class="status" id="status">SYSTEM ONLINE</div>
-  </header>
-
-  <div class="workspace">
-    <section class="stage" id="stage">
-      <div class="coreWrap" id="coreWrap" onclick="enterCore()">
-        <div class="orbit o1"></div><div class="orbit o2"></div>
-        <div class="orbit o3"></div><div class="orbit o4"></div>
-        <div class="beam"></div><div class="beam b"></div>
-        <div class="core"></div>
-        <i class="particle p1"></i><i class="particle p2"></i>
-        <i class="particle p3"></i><i class="particle p4"></i>
-      </div>
-      <div class="core-caption">ULTRON NEURAL CORE</div>
-      <div class="core-hint" id="coreHint">TOUCH THE CORE TO INITIATE</div>
-      <div style="height:35px"></div>
-      <div class="metrics">
-        <div class="metric"><label>NEURAL</label><strong>23%</strong><small>CORE ACTIVITY</small></div>
-        <div class="metric"><label>POWER</label><strong>96%</strong><small>ENERGY LEVEL</small></div>
-        <div class="metric"><label>UPLINK</label><strong>11ms</strong><small>LINK DISPLAY</small></div>
-        <div class="metric"><label>VOICE</label><strong>READY</strong><small id="voiceMetric">VOICE STANDBY</small></div>
-      </div>
-    </section>
-
-    <aside class="right">
-      <div class="panel">
-        <h3>SYSTEM DIAGNOSTICS</h3>
-        <div class="system-row"><span>Neural engine</span><span class="good">ACTIVE</span></div>
-        <div class="system-row"><span>Core interface</span><span class="good">ONLINE</span></div>
-        <div class="system-row"><span>AI connection</span><span class="good" id="aiStatus">READY</span></div>
-        <div class="system-row"><span>Voice engine</span><span class="good">AVAILABLE</span></div>
-        <div class="system-row"><span>Security</span><span class="good">ENABLED</span></div>
-      </div>
-      <div class="panel chat-panel">
-        <h3>ULTRON AI COMMUNICATION</h3>
-        <div class="messages" id="messages">
-          <div class="msg ai">ULTRON VP online. Your command interface is ready. How may I assist?</div>
-        </div>
-        <div class="chat-input">
-          <input id="message" placeholder="Enter your command..." onkeydown="if(event.key==='Enter')sendMessage()">
-          <button class="send" onclick="sendMessage()">➤</button>
-        </div>
-        <button class="action" onclick="toggleVoice()">◖ &nbsp; Voice Output</button>
-        <button class="action" onclick="stopEverything()">■ &nbsp; Stop Voice</button>
-      </div>
-    </aside>
+  <div class="quick-actions">
+   <button class="action" data-action="photo">▧ Analyse Photo</button>
+   <button class="action" data-action="document">▤ Create Document</button>
+   <button class="action" data-action="image">✧ Recreate Image</button>
+   <button class="action" id="downloadChat">↓ Export Chat</button>
   </div>
-</main>
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.txt,.md,.csv,.json,.log,.pdf,.doc,.docx,.xlsx">
+ </main>
+
+ <aside class="panel rightbar">
+  <div class="right-card">
+   <div class="card-title">◉ SYSTEM DIAGNOSTICS</div>
+   <div class="status-row"><span>Neural activity</span><b id="neuralText">23%</b></div>
+   <div class="bar"><i id="neuralBar" style="width:23%"></i></div>
+   <div class="status-row"><span>Power core</span><b>96%</b></div>
+   <div class="bar"><i style="width:96%"></i></div>
+   <div class="status-row"><span>Network</span><b style="color:var(--green)">CONNECTED</b></div>
+   <div class="bar"><i style="width:100%;background:var(--green)"></i></div>
+   <div class="status-row"><span>Voice engine</span><b id="voiceDiag">READY</b></div>
+  </div>
+  <div class="right-card">
+   <div class="card-title">✧ INTELLIGENCE TOOLS</div>
+   <div class="feature"><span>✓</span>AI Conversation</div>
+   <div class="feature"><span>✓</span>Photo Understanding</div>
+   <div class="feature"><span>✓</span>Image Recreation</div>
+   <div class="feature"><span>✓</span>Document Generation</div>
+   <div class="feature"><span>✓</span>File Upload & Reading</div>
+   <div class="feature"><span>✓</span>Voice Input & Replies</div>
+   <div class="feature"><span>✓</span>Local Chat Archive</div>
+  </div>
+  <div class="right-card">
+   <div class="card-title">◷ RECENT ARCHIVE</div>
+   <div id="archiveList"><div class="feature">Your saved sessions appear here.</div></div>
+   <button class="toolbtn" style="width:100%;margin-top:9px" data-open-archive>OPEN ARCHIVE</button>
+  </div>
+ </aside>
 </div>
+<div class="footer">ULTRON VP · INTELLIGENCE BEYOND LIMITS</div>
+</div>
+<div class="toast" id="toast"></div>
 
 <script>
+"use strict";
 const API="/.netlify/functions/ultron-ai";
-let voiceEnabled=true;
-let history=[];
-function setState(state){
- const stage=document.getElementById("stage");
- stage.classList.remove("thinking","speaking");
- if(state)stage.classList.add(state);
- document.getElementById("status").textContent=
- state==="thinking"?"PROCESSING COMMAND":state==="speaking"?"VOICE TRANSMISSION":"SYSTEM ONLINE";
+const $=id=>document.getElementById(id);
+const chatbox=$("chatbox"),promptBox=$("prompt");
+let history=[],selectedFile=null,selectedImage=null,currentAction="chat";
+let voiceEnabled=true,recognition=null,isBusy=false;
+const STORAGE_KEY="ultron_vp_archive_v3";
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",3000);
 }
-function toggleModules(){document.getElementById("modules").classList.toggle("open")}
-function enterCore(){
- const wrap=document.getElementById("coreWrap");
- wrap.classList.toggle("entered");
- document.getElementById("coreHint").textContent=
- wrap.classList.contains("entered")?"NEURAL CORE LINK ESTABLISHED":"TOUCH THE CORE TO INITIATE";
+function setState(state,label){
+ document.body.classList.remove("busy","listening","speaking");
+ if(state!=="ready")document.body.classList.add(state);
+ $("coreState").textContent=label;
+ $("statePill").textContent="● "+label;
+ $("voiceStatus").textContent=state==="speaking"?"LIVE":state==="listening"?"LISTEN":"READY";
+ $("voiceDiag").textContent=$("voiceStatus").textContent;
 }
-function showHome(){document.getElementById("coreHint").textContent="ULTRON COMMAND CENTER READY"}
-function moduleInfo(name){
- document.getElementById("modules").classList.remove("open");
- addMessage("ai",name+" module selected. This module interface is not yet connected.");
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function addMessage(role,text){
- const area=document.getElementById("messages");
- const div=document.createElement("div");
- div.className="msg "+role;
- div.textContent=text;
- area.appendChild(div);
- area.scrollTop=area.scrollHeight;
+function addMessage(role,text,imageUrl){
+ const empty=chatbox.querySelector(".welcome");if(empty)empty.remove();
+ const row=document.createElement("div");row.className="message "+role;
+ const bubble=document.createElement("div");bubble.className="bubble";
+ bubble.textContent=text;
+ if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="ULTRON generated result";bubble.appendChild(document.createElement("br"));bubble.appendChild(img);}
+ row.appendChild(bubble);chatbox.appendChild(row);chatbox.scrollTop=chatbox.scrollHeight;
+}
+function saveArchive(){
+ try{
+  const all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+  const entry={id:Date.now(),title:(history.find(x=>x.role==="user")?.text||"New session").slice(0,55),
+  date:new Date().toLocaleString(),history:history.slice(-40)};
+  all.unshift(entry);localStorage.setItem(STORAGE_KEY,JSON.stringify(all.slice(0,30)));
+  renderArchive();
+ }catch(e){console.warn("Archive storage unavailable",e);}
+}
+function renderArchive(){
+ let all=[];try{all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){}
+ const list=$("archiveList");list.innerHTML="";
+ if(!all.length){list.innerHTML='<div class="feature">No saved sessions yet.</div>';return}
+ all.slice(0,5).forEach(item=>{
+  const row=document.createElement("div");row.className="archive-item";
+  const label=document.createElement("span");label.textContent=item.title||"Saved session";
+  const open=document.createElement("button");open.textContent="OPEN";
+  open.onclick=()=>loadArchive(item.id);
+  row.append(label,open);list.appendChild(row);
+ });
+}
+function loadArchive(id){
+ let all=[];try{all=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){}
+ const item=all.find(x=>x.id===id);if(!item)return;
+ history=item.history||[];chatbox.innerHTML="";
+ history.forEach(m=>addMessage(m.role==="user"?"user":"ai",m.text));
+ toast("Archive session loaded");
+}
+function resetSession(){
+ history=[];selectedFile=null;selectedImage=null;
+ $("filePreview").style.display="none";$("filePreview").innerHTML="";
+ chatbox.innerHTML='<div class="welcome"><strong>ULTRON VP ONLINE</strong>New session initiated. Awaiting your command.</div>';
+ promptBox.value="";setState("ready","SYSTEM READY");
 }
 function speak(text){
- if(!voiceEnabled||!("speechSynthesis" in window))return;
+ if(!voiceEnabled||!("speechSynthesis"in window))return;
  speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.rate=1;
- utterance.pitch=0.95;
- utterance.onstart=()=>setState("speaking");
- utterance.onend=()=>setState("");
+ const utterance=new SpeechSynthesisUtterance(text.slice(0,5000));
+ utterance.rate=1;utterance.pitch=1;utterance.onstart=()=>setState("speaking","VOICE TRANSMISSION");
+ utterance.onend=()=>setState("ready","SYSTEM READY");
+ utterance.onerror=()=>setState("ready","SYSTEM READY");
  speechSynthesis.speak(utterance);
 }
-async function sendMessage(){
- const input=document.getElementById("message");
- const message=input.value.trim();
- if(!message)return;
- input.value="";
- addMessage("user",message);
- history.push({role:"user",text:message});
- setState("thinking");
- document.getElementById("aiStatus").textContent="PROCESSING";
- try{
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action:"chat",message,history:history.slice(-16)})
-  });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"AI connection failed");
-  const reply=data.reply||"I could not generate a response.";
-  addMessage("ai",reply);
-  history.push({role:"model",text:reply});
-  document.getElementById("aiStatus").textContent="CONNECTED";
-  setState("");
-  speak(reply);
- }catch(error){
-  addMessage("ai","Connection error: "+error.message);
-  document.getElementById("aiStatus").textContent="ERROR";
-  setState("");
+function stopSpeaking(){
+ if("speechSynthesis"in window)speechSynthesis.cancel();
+ if(recognition){try{recognition.stop()}catch(e){}}
+ setState("ready","SYSTEM READY");
+}
+function fileToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");
+  reader.onerror=()=>reject(new Error("Unable to read selected file"));
+  reader.readAsDataURL(file);
+ });
+}
+function showFile(file){
+ selectedFile=file;selectedImage=null;
+ const preview=$("filePreview");preview.style.display="block";
+ preview.innerHTML="";
+ const name=document.createElement("div");name.textContent="ATTACHED: "+file.name+" · "+Math.round(file.size/1024)+" KB";
+ preview.appendChild(name);
+ if(file.type.startsWith("image/")){
+  const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Selected photo";preview.appendChild(img);
  }
 }
-function toggleVoice(){
- voiceEnabled=!voiceEnabled;
- document.getElementById("voiceMetric").textContent=voiceEnabled?"VOICE STANDBY":"VOICE MUTED";
- addMessage("ai",voiceEnabled?"Voice output enabled.":"Voice output muted.");
- if(!voiceEnabled)stopEverything();
+async function send(action){
+ if(isBusy)return;
+ const message=promptBox.value.trim();
+ if(!message&&!selectedFile){toast("Enter a message or attach a file first.");return}
+ currentAction=action||"chat";
+ const file=selectedFile;
+ let image="",mimeType="image/jpeg";
+ let fileText="";
+ try{
+  if(file&&file.type.startsWith("image/")){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Choose a JPG, PNG or WebP image.");return}
+   if(file.size>4*1024*1024){toast("Please choose an image smaller than 4 MB.");return}
+   image=await fileToBase64(file);mimeType=file.type;
+  }else if(file){
+   if(file.size>1.5*1024*1024){toast("Text file is too large for this request.");return}
+   if(/\.(txt|md|csv|json|log)$/i.test(file.name)||file.type.startsWith("text/")){
+    fileText=await file.text();
+   }else{
+    fileText="The user attached a file named "+file.name+". Its contents are not extracted by this browser version. Ask the user to paste the relevant text if needed.";
+   }
+  }
+ }catch(e){toast(e.message);return}
+ let finalMessage=message;
+ if(fileText)finalMessage+="\n\nATTACHED FILE: "+file.name+"\n"+fileText.slice(0,18000);
+ if(!finalMessage&&image)finalMessage="Please analyse this uploaded photo and describe what you can see.";
+ if(currentAction==="image"&&!image){toast("Upload a photo before using Image Recreation.");return}
+ if(currentAction==="photo"&&!image&&!fileText){toast("Upload a photo first.");return}
+ if(!finalMessage)finalMessage="Create a professional document from the available information.";
+ addMessage("user",finalMessage);
+ history.push({role:"user",text:finalMessage});
+ promptBox.value="";
+ isBusy=true;$("sendBtn").disabled=true;setState("busy","NEURAL PROCESSING");
+ $("neural").textContent="87%";$("neuralText").textContent="87%";$("neuralBar").style.width="87%";
+ try{
+  const response=await fetch(API,{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:currentAction==="photo"?"chat":currentAction,message:finalMessage,image,mimeType,history:history.slice(-16)})
+  });
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok)throw new Error(data.error||"Server request failed ("+response.status+").");
+  const reply=data.reply||"ULTRON received the request but returned no text.";
+  addMessage("ai",reply,data.image||null);
+  history.push({role:"model",text:reply});
+  if(data.image){
+   const a=document.createElement("a");a.href=data.image;a.download="ultron-created-image.png";
+   a.textContent="Download generated image";a.style.cssText="display:block;color:#63eaff;font-size:11px;margin:8px";
+   chatbox.lastElementChild.querySelector(".bubble").appendChild(a);
+  }
+  saveArchive();if(voiceEnabled)speak(reply);
+  if(currentAction==="document"){
+   const blob=new Blob([reply],{type:"text/plain;charset=utf-8"});
+   const url=URL.createObjectURL(blob);const a=document.createElement("a");
+   a.href=url;a.download="ULTRON-VP-Document.txt";a.click();URL.revokeObjectURL(url);
+  }
+  selectedFile=null;$("filePreview").style.display="none";$("filePreview").innerHTML="";
+ }catch(error){
+  addMessage("ai","CONNECTION ERROR: "+error.message);
+  toast(error.message);
+ }finally{
+  isBusy=false;$("sendBtn").disabled=false;
+  $("neural").textContent="23%";$("neuralText").textContent="23%";$("neuralBar").style.width="23%";
+  if(!speechSynthesis?.speaking)setState("ready","SYSTEM READY");
+ }
 }
-function stopEverything(){
- if("speechSynthesis" in window)speechSynthesis.cancel();
- setState("");
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){toast("Speech recognition is not supported in this browser. Try Safari or Chrome.");return}
+ if(recognition){try{recognition.stop()}catch(e){}}
+ recognition=new SpeechRecognition();recognition.lang="en-US";recognition.interimResults=true;recognition.continuous=false;
+ recognition.onstart=()=>setState("listening","VOICE INPUT ACTIVE");
+ recognition.onresult=event=>{
+  let transcript="";
+  for(let i=0;i<event.results.length;i++)transcript+=event.results[i][0].transcript;
+  promptBox.value=transcript;
+ };
+ recognition.onerror=event=>{toast("Voice input: "+event.error);setState("ready","SYSTEM READY")};
+ recognition.onend=()=>{if(document.body.classList.contains("listening"))setState("ready","SYSTEM READY")};
+ try{recognition.start()}catch(e){toast("Voice input could not start.")}
 }
-function newChat(){
- history=[];
- document.getElementById("messages").innerHTML='<div class="msg ai">New secure session started. ULTRON VP is ready.</div>';
+function downloadChat(){
+ const content=history.map(m=>(m.role==="user"?"YOU":"ULTRON VP")+":\n"+m.text).join("\n\n");
+ if(!content){toast("There is no conversation to export.");return}
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="ULTRON-VP-Conversation.txt";a.click();URL.revokeObjectURL(url);
 }
+function setPage(page){
+ document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const prompts={
+ chat:"Ask ULTRON anything...",
+ photo:"What would you like ULTRON to inspect in this photo?",
+ image:"Describe how you want this photo recreated or edited...",
+ document:"Describe the document you want ULTRON to create...",
+ files:"Ask ULTRON to analyse the attached file..."
+ };
+ promptBox.placeholder=prompts[page]||prompts.chat;
+ if(page==="photo"||page==="image"||page==="files")$("fileInput").click();
+ if(page==="archive")renderArchive();
+ if(page==="document")currentAction="document";
+ else if(page==="image")currentAction="image";
+ else if(page==="photo")currentAction="photo";
+ else currentAction="chat";
+}
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.action)));
+document.querySelector("[data-open-archive]").addEventListener("click",()=>setPage("archive"));
+$("sendBtn").addEventListener("click",()=>send(currentAction));
+promptBox.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(currentAction)}});
+$("attachBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",e=>{const file=e.target.files[0];if(file)showFile(file);e.target.value=""});
+$("micBtn").addEventListener("click",startVoice);
+$("voiceButton").addEventListener("click",startVoice);
+$("stopButton").addEventListener("click",stopSpeaking);
+$("voiceToggle").addEventListener("click",()=>{
+ voiceEnabled=!voiceEnabled;$("voiceToggle").textContent="Voice: "+(voiceEnabled?"ON":"OFF");
+ if(!voiceEnabled)stopSpeaking();toast("Voice replies "+(voiceEnabled?"enabled":"disabled"));
+});
+$("newChat").addEventListener("click",()=>{if(history.length)saveArchive();resetSession()});
+$("clearChat").addEventListener("click",resetSession);
+$("downloadChat").addEventListener("click",downloadChat);
+function clock(){
+ $("clock").textContent=new Date().toLocaleString([],{
+  weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"
+ });
+}
+clock();setInterval(clock,30000);renderArchive();
+for(let i=0;i<32;i++){const el=document.createElement("i");$("wave").appendChild(el)}
+// Ambient star field — decorative only.
+(()=>{
+ const canvas=$("stars"),ctx=canvas.getContext("2d");let points=[];
+ function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+  canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+  points=Array.from({length:Math.min(110,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.3+.2,a:Math.random()*.55+.1}));
+ }
+ function draw(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of points){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(104,211,255,"+p.a+")";ctx.fill();p.a+=Math.sin(Date.now()/1200+p.x)*.0008}
+  requestAnimationFrame(draw);
+ }
+ addEventListener("resize",resize);resize();draw();
+})();
 </script>
 </body>
 </html>
