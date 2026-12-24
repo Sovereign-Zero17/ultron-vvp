@@ -1,8 +1,13 @@
-
 {
   "name": "ultron-vvp-app",
   "main": "./worker.js",
   "compatibility_date": "2026-12-24",
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
