@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030916">
+<title>ULTRON VP — Gaming Command</title>
+<style>
+:root{--cyan:#00eaff;--blue:#168cff;--bg:#030916}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#102b50 0%,#061326 42%,#020611 100%);color:#eafaff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:18px 16px;border-bottom:1px solid #1b5470;background:#061326cc;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:900;letter-spacing:3px;color:#fff;font-size:19px}
+.logo span{color:var(--cyan)}
+button,.btn{border:1px solid #087f9e;background:linear-gradient(135deg,#07334b,#09203d);color:#eaffff;border-radius:12px;padding:12px 15px;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.97)}
+.back{font-size:12px}
+main{max-width:1000px;margin:auto;padding:18px}
+h1{text-align:center;letter-spacing:3px;font-size:23px;margin:22px 0 5px;text-shadow:0 0 18px #00dfff}
+.sub{text-align:center;color:#8ebdce;font-size:12px;letter-spacing:2px}
+.core-area{height:260px;display:grid;place-items:center;position:relative;overflow:hidden}
+.core{width:155px;height:155px;border-radius:50%;position:relative;background:radial-gradient(circle,#c9ffff 0%,#00bfff 5%,#0750a4 28%,#041329 65%,transparent 70%);box-shadow:0 0 25px #00cfff,0 0 65px #007bff,inset 0 0 25px #7afaff;animation:pulse 2.5s infinite}
+.core:before,.core:after{content:"";position:absolute;inset:-24px;border:2px solid #00dfff;border-radius:50%;transform:rotateX(68deg);box-shadow:0 0 18px #00cfff;animation:spin 7s linear infinite}
+.core:after{inset:-42px;transform:rotateY(68deg);border-color:#268aff;animation-direction:reverse;animation-duration:11s}
+@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.4)}}
+@keyframes spin{to{rotate:360deg}}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.stat{background:#071b30;border:1px solid #14506d;border-radius:12px;padding:13px 7px;text-align:center}
+.stat b{display:block;color:var(--cyan);font-size:19px}
+.stat small{font-size:10px;color:#8ab9ca;letter-spacing:1px}
+.panel{background:#071426e8;border:1px solid #14506d;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 0 22px #001a35}
+.panel h2{font-size:14px;letter-spacing:2px;color:var(--cyan);margin:0 0 12px}
+p{color:#a9c9d7;font-size:13px;line-height:1.6}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions button{min-height:54px}
+input[type=file]{width:100%;padding:12px;background:#061326;border:1px solid #14506d;border-radius:10px;color:#bdefff}
+textarea{width:100%;min-height:85px;background:#020b18;border:1px solid #14506d;border-radius:10px;padding:12px;color:white;font:14px Arial;resize:vertical}
+#output{white-space:pre-wrap;line-height:1.6;color:#d8faff;font-size:14px;min-height:45px}
+#preview{width:100%;max-height:300px;object-fit:contain;display:none;margin-top:12px;border-radius:12px;border:1px solid #14506d}
+.notice{font-size:11px;color:#789cac}
+footer{text-align:center;padding:25px;color:#527c91;font-size:10px;letter-spacing:2px}
+@media(max-width:420px){.logo{font-size:15px}.actions{grid-template-columns:1fr}.core-area{height:225px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ULTRON <span>VP</span></div>
+ <button class="back" onclick="location.href='/'">← BACK TO ULTRON</button>
+</header>
+
+<main>
+<h1>GAMING COMMAND</h1>
+<div class="sub">VISUAL INTELLIGENCE • GAME ANALYSIS • CONTROL HUB</div>
+
+<div class="core-area"><div class="core"></div></div>
+
+<div class="status">
+ <div class="stat"><b id="neural">23%</b><small>NEURAL</small></div>
+ <div class="stat"><b id="power">96%</b><small>POWER</small></div>
+ <div class="stat"><b id="uplink">READY</b><small>UPLINK</small></div>
+</div>
+
+<section class="panel">
+<h2>01 / GAME INTELLIGENCE</h2>
+<p>Upload a screenshot from your game. ULTRON can inspect the visible screen, identify objects and explain possible next moves.</p>
+<input id="screenFile" type="file" accept="image/*">
+<img id="preview" alt="Selected game screenshot">
+<br><br>
+<textarea id="question" placeholder="Ask ULTRON about the game screen or what move to make..."></textarea>
+<br><br>
+<button style="width:100%" onclick="analyseScreen()">⌕ ANALYSE GAME SCREEN</button>
+</section>
+
+<section class="panel">
+<h2>02 / COMMAND CENTRE</h2>
+<div class="actions">
+<button onclick="openVoice()">🎙 VOICE COMMAND</button>
+<button onclick="stopVoice()">■ STOP SPEAKING</button>
+<button onclick="document.getElementById('screenFile').click()">▣ SELECT SCREENSHOT</button>
+<button onclick="clearOutput()">✕ CLEAR ANALYSIS</button>
+</div>
+<p class="notice">Voice commands are spoken through your browser. They do not independently tap or control other apps.</p>
+</section>
+
+<section class="panel">
+<h2>03 / ULTRON LIVE ANALYSIS</h2>
+<div id="output">SYSTEM READY. Upload a game screenshot to begin visual analysis.</div>
+</section>
+
+<section class="panel">
+<h2>04 / DEVICE CONTROL ACCESS</h2>
+<p>Open iPhone accessibility settings to configure Apple's Voice Control. This can help you operate supported on-screen controls using your voice.</p>
+<button style="width:100%" onclick="location.href='App-prefs:root=ACCESSIBILITY&path=VOICECONTROL'">OPEN VOICE CONTROL SETTINGS</button>
+<br><br>
+<button style="width:100%" onclick="openShortcuts()">OPEN APPLE SHORTCUTS</button>
+<p class="notice">iPhone Safari cannot grant this webpage unrestricted access to another app's live screen or automatically tap game controls. This page uses screenshots you select for analysis.</p>
+</section>
+</main>
+
+<footer>ULTRON VP • BEYOND IMAGINATION</footer>
+
+<script>
+const API="/.netlify/functions/ultron-ai";
+let selectedImage="";
+let selectedMime="image/jpeg";
+
+document.getElementById("screenFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Please select an image.");return}
+ if(file.size>4*1024*1024){alert("Please choose an image under 4 MB.");return}
+ selectedMime=file.type;
+ selectedImage=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(",")[1]);
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+ const preview=document.getElementById("preview");
+ preview.src="data:"+selectedMime+";base64,"+selectedImage;
+ preview.style.display="block";
+ document.getElementById("output").textContent="SCREENSHOT LOADED. READY FOR ANALYSIS.";
+});
+
+async function analyseScreen(){
+ const output=document.getElementById("output");
+ const question=document.getElementById("question").value.trim();
+ if(!selectedImage){output.textContent="Please select a game screenshot first.";return}
+ output.textContent="ULTRON IS ANALYSING THE SCREEN...";
+ document.getElementById("uplink").textContent="ACTIVE";
+ try{
+  const response=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    action:"chat",
+    message:"You are ULTRON VP Gaming Intelligence. Carefully analyse this game screenshot. Describe only what is visible. Explain useful next moves and uncertainty. Do not claim to control the game. User question: "+(question||"Analyse this game screen and suggest the next move."),
+    image:selectedImage,
+    mimeType:selectedMime,
+    history:[]
+   })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Server request failed");
+  output.textContent=data.reply||"No analysis was returned.";
+  speak(output.textContent);
+ }catch(error){
+  output.textContent="CONNECTION ERROR: "+error.message;
+ }
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.rate=1;
+ speechSynthesis.speak(utterance);
+}
+function openVoice(){
+ if(!("SpeechRecognition" in window)&&!("webkitSpeechRecognition" in window)){
+  alert("Voice input is not supported in this browser. Use the microphone on your keyboard.");
+  return;
+ }
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.onresult=e=>{
+  document.getElementById("question").value=e.results[0][0].transcript;
+ };
+ recognition.onerror=()=>alert("Voice input could not start. Check microphone permission.");
+ recognition.start();
+}
+function stopVoice(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+function clearOutput(){stopVoice();document.getElementById("output").textContent="SYSTEM READY."}
+function openShortcuts(){location.href="shortcuts://"}
+</script>
+</body>
+</html>
