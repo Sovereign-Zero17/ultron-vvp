@@ -1,0 +1,6 @@
+.git/
+.github/
+netlify/
+worker.js
+wrangler.jsonc
+netlify.toml
