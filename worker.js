@@ -1,919 +1,777 @@
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type,Authorization",
-  "Content-Type": "application/json; charset=utf-8"
-};
-
-const MODULES = [
-  ["CORE SYSTEM","ULTRON CORE","ACTIVE"],
-  ["CORE SYSTEM","Command Interface","ACTIVE"],
-  ["CORE SYSTEM","Mission Control","PARTIALLY ACTIVE"],
-  ["CORE SYSTEM","Digital World Interface","PLANNED"],
-
-  ["INTELLIGENCE","Adaptive Intelligence","ACTIVE"],
-  ["INTELLIGENCE","Multi-Agent Orchestration","PLANNED"],
-  ["INTELLIGENCE","Deep Reasoning","PARTIALLY ACTIVE"],
-  ["INTELLIGENCE","Simulation Engine","PLANNED"],
-  ["INTELLIGENCE","Decision Support","PARTIALLY ACTIVE"],
-
-  ["MEMORY & KNOWLEDGE","Memory Engine","ACTIVE"],
-  ["MEMORY & KNOWLEDGE","Personal Memory","ACTIVE"],
-  ["MEMORY & KNOWLEDGE","Knowledge Engine","ACTIVE"],
-  ["MEMORY & KNOWLEDGE","Knowledge Search","ACTIVE"],
-  ["MEMORY & KNOWLEDGE","Research Engine","PLANNED"],
-  ["MEMORY & KNOWLEDGE","Scientific Intelligence","PLANNED"],
-  ["MEMORY & KNOWLEDGE","Model Training","REQUIRES EXTERNAL INFRASTRUCTURE"],
-
-  ["CONNECTIVITY","API Gateway","PARTIALLY ACTIVE"],
-  ["CONNECTIVITY","Cloud Connectivity","ACTIVE"],
-  ["CONNECTIVITY","External App Connectors","REQUIRES INTEGRATION"],
-  ["CONNECTIVITY","Device Control","REQUIRES DEVICE INTEGRATION"],
-
-  ["MULTIMODAL","Vision Analysis","ACTIVE"],
-  ["MULTIMODAL","Image Generation","REQUIRES IMAGE MODEL SUPPORT"],
-  ["MULTIMODAL","Document Analysis","ACTIVE"],
-  ["MULTIMODAL","Voice Input","ACTIVE"],
-  ["MULTIMODAL","Voice Output","ACTIVE"],
-  ["MULTIMODAL","Video Understanding","PLANNED"],
-
-  ["CREATION & DEVELOPMENT","Code Assistant","ACTIVE"],
-  ["CREATION & DEVELOPMENT","Website Builder","PARTIALLY ACTIVE"],
-  ["CREATION & DEVELOPMENT","Document Creator","PARTIALLY ACTIVE"],
-  ["CREATION & DEVELOPMENT","Creative Studio","PLANNED"],
-
-  ["AUTOMATION","Task Manager","ACTIVE"],
-  ["AUTOMATION","Workflow Automation","PLANNED"],
-  ["AUTOMATION","Scheduled Execution","REQUIRES CRON TRIGGER"],
-  ["AUTOMATION","File Intelligence","PARTIALLY ACTIVE"],
-  ["AUTOMATION","Engineering Assistant","PARTIALLY ACTIVE"],
-
-  ["PERSONAL ASSISTANT","Personal Assistant","ACTIVE"],
-  ["PERSONAL ASSISTANT","Finance Assistant","INFORMATION ONLY"],
-  ["PERSONAL ASSISTANT","Health Assistant","INFORMATION ONLY"],
-  ["PERSONAL ASSISTANT","Legal Assistant","INFORMATION ONLY"],
-  ["PERSONAL ASSISTANT","Lifestyle Assistant","PARTIALLY ACTIVE"],
-  ["PERSONAL ASSISTANT","Smart Home","REQUIRES DEVICE INTEGRATION"],
-
-  ["SECURITY & RELIABILITY","ARES Security","ACTIVE"],
-  ["SECURITY & RELIABILITY","Self Diagnostics","ACTIVE"],
-  ["SECURITY & RELIABILITY","Audit Logging","PARTIALLY ACTIVE"],
-  ["SECURITY & RELIABILITY","Threat Detection","PLANNED"],
-  ["SECURITY & RELIABILITY","Backup & Recovery","PLANNED"],
-  ["SECURITY & RELIABILITY","Governance Controls","PARTIALLY ACTIVE"],
-
-  ["ADVANCED SYSTEMS","Autonomous Operations","PLANNED"],
-  ["ADVANCED SYSTEMS","Robotics Interface","REQUIRES HARDWARE"],
-  ["ADVANCED SYSTEMS","Augmented Reality","REQUIRES DEVICE SUPPORT"],
-  ["ADVANCED SYSTEMS","Real-time Object Tracking","REQUIRES VISION PIPELINE"],
-  ["ADVANCED SYSTEMS","Independent AI Model","REQUIRES MODEL TRAINING INFRASTRUCTURE"]
-];
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const path = url.pathname;
+    const ULTRON_ENDPOINT = "/.netlify/functions/ultron-ai";
+    const LOGIN_ENDPOINT = "/api/auth/login";
+    const LOGOUT_ENDPOINT = "/api/auth/logout";
+    const ARES_ENDPOINT = "/api/ares/verify";
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS });
+      return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
-    try {
+    // PRIVATE LOGIN
+    if (url.pathname === LOGIN_ENDPOINT) {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-      // LOGIN
-      if (path === "/api/auth/login" && request.method === "POST") {
+      try {
+        if (!env.ULTRON_ACCESS_PIN || !env.ULTRON_MEMORY) {
+          return json({ error: "Login or memory is not configured." }, 500);
+        }
+
         const body = await request.json();
-
-        if (!env.ULTRON_ACCESS_PIN ||
-            String(body.pin || "") !== String(env.ULTRON_ACCESS_PIN)) {
-          return json({ error: "Invalid access PIN" }, 401);
+        if (String(body.pin || "") !== env.ULTRON_ACCESS_PIN) {
+          return json({ error: "Incorrect ULTRON access PIN." }, 401);
         }
 
         const token = randomToken();
+        const tokenHash = await sha256(token);
 
-        await env.ULTRON_MEMORY.put(
-          "session:" + await sha256(token),
-          "owner",
-          { expirationTtl: 43200 }
-        );
+        await env.ULTRON_MEMORY.put("session:" + tokenHash, "owner", {
+          expirationTtl: 43200
+        });
 
-        return json({ token, expiresIn: 43200 });
+        return json({
+          authorized: true,
+          token,
+          expiresIn: 43200,
+          message: "ULTRON private session activated."
+        });
+      } catch {
+        return json({ error: "Login failed." }, 500);
       }
+    }
 
-      // LOGOUT
-      if (path === "/api/auth/logout" && request.method === "POST") {
-        const token = getToken(request);
-
-        if (token && env.ULTRON_MEMORY) {
-          await env.ULTRON_MEMORY.delete(
-            "session:" + await sha256(token)
-          );
-        }
-
-        return json({ ok: true });
+    // LOGOUT
+    if (url.pathname === LOGOUT_ENDPOINT) {
+      const token = getToken(request);
+      if (token && env.ULTRON_MEMORY) {
+        await env.ULTRON_MEMORY.delete("session:" + await sha256(token));
       }
+      return json({ success: true });
+    }
 
-      // ARES SECURITY
-      if (path === "/api/ares/verify" && request.method === "POST") {
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
-        }
+    // ARES VERIFICATION
+    if (url.pathname === ARES_ENDPOINT) {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+      try {
+        if (!env.ARES_PIN) return json({ error: "ARES PIN is not configured." }, 500);
         const body = await request.json();
 
-        if (!env.ARES_PIN ||
-            String(body.pin || "") !== String(env.ARES_PIN)) {
-          return json({ ok: false, error: "Invalid ARES PIN" }, 403);
+        if (String(body.pin || "") !== env.ARES_PIN) {
+          return json({ authorized: false, error: "Incorrect ARES code." }, 401);
+        }
+
+        return json({ authorized: true, message: "ARES access verified." });
+      } catch {
+        return json({ error: "Invalid ARES verification request." }, 400);
+      }
+    }
+
+    // WEBSITE ASSETS
+    if (url.pathname !== ULTRON_ENDPOINT) {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return json({ error: "Website assets binding is unavailable." }, 500);
+    }
+
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+    try {
+      if (!env.ULTRON_MEMORY) {
+        return json({ error: "ULTRON_MEMORY binding is missing." }, 500);
+      }
+
+      // AUTHENTICATE PRIVATE OWNER
+      const token = getToken(request);
+      if (!token) return json({ error: "Please log in to ULTRON first." }, 401);
+
+      const tokenHash = await sha256(token);
+      const session = await env.ULTRON_MEMORY.get("session:" + tokenHash);
+
+      if (session !== "owner") {
+        return json({ error: "Your ULTRON session has expired. Please log in again." }, 401);
+      }
+
+      const body = await request.json();
+      const action = body.action || "chat";
+      const allowedActions = ["chat", "vision", "image", "document"];
+
+      if (!allowedActions.includes(action)) {
+        return json({ error: "Unsupported ULTRON action." }, 400);
+      }
+
+      const message = typeof body.message === "string" ? body.message.slice(0, 12000) : "";
+      const image = typeof body.image === "string" ? body.image : "";
+      const mimeType = body.mimeType || "image/jpeg";
+      const screenContext = typeof body.screenContext === "string" ? body.screenContext.slice(0, 4000) : "";
+
+      if (!message && !image) return json({ error: "Enter a message or provide an image." }, 400);
+
+      if (action === "vision" && !image) {
+        return json({ error: "Live Vision needs a screen image." }, 400);
+      }
+
+      if (image && (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) || image.length > 7000000)) {
+        return json({ error: "Use JPG, PNG or WebP images smaller than 5 MB." }, 400);
+      }
+
+      const lower = message.toLowerCase().trim();
+
+      // INDEPENDENT TOOLS ENGINE
+      const toolResult = runUltronTool(message);
+
+      if (toolResult !== null) {
+        return json({
+          reply: toolResult,
+          modelUsed: "ULTRON TOOLS ENGINE",
+          intelligenceMode: "tools",
+          toolsEnabled: true
+        });
+      }
+
+      // PRIVATE PERSONAL MEMORY
+      const MEMORY_KEY = "owner:long_term_memory";
+      let memories = [];
+
+      try {
+        memories = JSON.parse(await env.ULTRON_MEMORY.get(MEMORY_KEY) || "[]");
+        if (!Array.isArray(memories)) memories = [];
+      } catch {
+        memories = [];
+      }
+
+      // INDEPENDENT KNOWLEDGE LIBRARY
+      const KNOWLEDGE_KEY = "owner:knowledge_library";
+      let knowledge = [];
+
+      try {
+        knowledge = JSON.parse(await env.ULTRON_MEMORY.get(KNOWLEDGE_KEY) || "[]");
+        if (!Array.isArray(knowledge)) knowledge = [];
+      } catch {
+        knowledge = [];
+      }
+
+      // SAVE PERSONAL MEMORY
+      if (/^(remember that|remember this|save to memory)\b/i.test(message.trim())) {
+        const fact = message.trim().replace(/^(remember that|remember this|save to memory)\s*/i, "").trim();
+
+        if (fact) {
+          memories.push({ text: fact.slice(0, 1000), date: new Date().toISOString() });
+          memories = memories.slice(-100);
+
+          await env.ULTRON_MEMORY.put(MEMORY_KEY, JSON.stringify(memories));
+
+          return json({
+            reply: "I've saved that information in your private ULTRON memory.",
+            modelUsed: "ULTRON MEMORY",
+            intelligenceMode: "memory"
+          });
+        }
+      }
+
+      // RECALL PERSONAL MEMORY
+      if (/^(what do you remember|show my memories|recall my memory)\b/i.test(message.trim())) {
+        return json({
+          reply: memories.length
+            ? "Here is what I have saved in your private memory:\n\n" + memories.map((m, i) => (i + 1) + ". " + m.text).join("\n")
+            : "Your long-term memory is currently empty. Tell me 'Remember that...' to save something.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
+      }
+
+      // CLEAR PERSONAL MEMORY
+      if (/^(forget everything|clear all my memories)\b/i.test(message.trim())) {
+        await env.ULTRON_MEMORY.delete(MEMORY_KEY);
+        return json({
+          reply: "Your saved long-term memories have been cleared.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
+      }
+
+      // FORGET PERSONAL MEMORY
+      if (/^forget\b/i.test(message.trim())) {
+        const target = message.trim().replace(/^forget\s*/i, "").toLowerCase();
+        const before = memories.length;
+        memories = memories.filter(m => !m.text.toLowerCase().includes(target));
+
+        await env.ULTRON_MEMORY.put(MEMORY_KEY, JSON.stringify(memories));
+
+        return json({
+          reply: memories.length < before
+            ? "I removed the matching information from your private memory."
+            : "I couldn't find that information in your saved memory.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
+      }
+
+      // SAVE KNOWLEDGE
+      if (/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i.test(message.trim())) {
+        const fact = message.trim().replace(/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i, "").trim();
+
+        if (!fact) {
+          return json({ error: "Please provide the knowledge you want ULTRON to save." }, 400);
+        }
+
+        const duplicate = knowledge.some(item =>
+          item.text.toLowerCase() === fact.toLowerCase()
+        );
+
+        if (duplicate) {
+          return json({
+            reply: "This information is already stored in my knowledge library.",
+            modelUsed: "ULTRON KNOWLEDGE",
+            intelligenceMode: "knowledge",
+            knowledgeCount: knowledge.length
+          });
+        }
+
+        knowledge.push({
+          id: randomToken().slice(0, 12),
+          text: fact.slice(0, 4000),
+          date: new Date().toISOString()
+        });
+
+        knowledge = knowledge.slice(-500);
+
+        await env.ULTRON_MEMORY.put(KNOWLEDGE_KEY, JSON.stringify(knowledge));
+
+        return json({
+          reply: "Knowledge saved successfully in my independent ULTRON knowledge library.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // SHOW KNOWLEDGE LIBRARY
+      if (/^(show my knowledge|show knowledge library|list my knowledge|what is in your knowledge library)\b/i.test(lower)) {
+        return json({
+          reply: knowledge.length
+            ? "ULTRON KNOWLEDGE LIBRARY:\n\n" + knowledge.map((item, i) => (i + 1) + ". " + item.text).join("\n\n")
+            : "Your knowledge library is empty. Use 'Learn: ...' to add information.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // SEARCH KNOWLEDGE LIBRARY
+      if (/^(search knowledge|search my knowledge|find in knowledge|what do you know about)\b/i.test(lower)) {
+        const query = message.trim().replace(/^(search knowledge|search my knowledge|find in knowledge|what do you know about)\s*/i, "").trim();
+
+        if (!query) {
+          return json({
+            reply: "Tell me what topic you want me to search for.",
+            modelUsed: "ULTRON KNOWLEDGE",
+            intelligenceMode: "knowledge"
+          });
+        }
+
+        const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 2);
+        const matches = knowledge.map(item => {
+          const content = item.text.toLowerCase();
+          const score = terms.reduce((total, term) => total + (content.includes(term) ? 1 : 0), 0);
+          return { item, score };
+        }).filter(result => result.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 15);
+
+        return json({
+          reply: matches.length
+            ? "Knowledge library search results:\n\n" + matches.map((result, i) => (i + 1) + ". " + result.item.text).join("\n\n")
+            : "I couldn't find matching information in my knowledge library.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // CLEAR KNOWLEDGE LIBRARY
+      if (/^(clear knowledge library|delete all knowledge|clear all knowledge)\b/i.test(lower)) {
+        await env.ULTRON_MEMORY.delete(KNOWLEDGE_KEY);
+        return json({
+          reply: "The independent ULTRON knowledge library has been cleared.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: 0
+        });
+      }
+
+      // DELETE MATCHING KNOWLEDGE
+      if (/^(forget knowledge|delete knowledge about|remove knowledge about)\b/i.test(lower)) {
+        const target = message.trim().replace(/^(forget knowledge|delete knowledge about|remove knowledge about)\s*/i, "").toLowerCase();
+        const before = knowledge.length;
+
+        knowledge = knowledge.filter(item => !item.text.toLowerCase().includes(target));
+
+        await env.ULTRON_MEMORY.put(KNOWLEDGE_KEY, JSON.stringify(knowledge));
+
+        return json({
+          reply: knowledge.length < before
+            ? "Matching information has been removed from the knowledge library."
+            : "I couldn't find matching knowledge to remove.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // ADAPTIVE INTELLIGENCE ROUTER
+      function selectIntelligence() {
+        if (action === "vision") return "vision";
+        if (action === "document") return "document";
+
+        const technical = ["fault", "error", "repair", "diagnose", "electrical", "voltage", "circuit", "machine", "motor", "contactor", "heating", "wiring", "installation", "troubleshoot", "technical", "engineering", "not working", "not starting"];
+        const deep = ["analyse", "analyze", "compare", "investigate", "calculate", "explain why", "plan", "strategy", "complex", "detailed", "step by step"];
+
+        if (technical.some(w => lower.includes(w))) return "technical";
+        if (deep.some(w => lower.includes(w))) return "deep";
+        if (image) return "vision";
+        return "quick";
+      }
+
+      const intelligence = selectIntelligence();
+
+      const previous = Array.isArray(body.history) ? body.history.slice(-20) : [];
+      const filteredHistory = previous.filter(item =>
+        item && ["user", "model"].includes(item.role) && typeof item.text === "string"
+      );
+
+      if (
+        message &&
+        filteredHistory.length &&
+        filteredHistory[filteredHistory.length - 1].role === "user" &&
+        filteredHistory[filteredHistory.length - 1].text === message
+      ) filteredHistory.pop();
+
+      const safeHistory = filteredHistory.map(item => ({
+        role: item.role,
+        parts: [{ text: item.text.slice(0, 5000) }]
+      }));
+
+      const corePersonality = `
+You are ULTRON VP, an advanced personal AI assistant.
+
+You have your own identity, private persistent memory and an independent knowledge library.
+You also have an independent tools engine for calculations and unit conversions.
+Use supplied personal memory and knowledge only when relevant.
+Never claim that you know something from the knowledge library unless it is actually supplied.
+Do not invent memories, knowledge, facts, measurements, sources or actions.
+
+For technical problems, separate confirmed facts from possibilities.
+For visual questions, describe only what is visible.
+Use clear everyday language and answer the actual question.
+Do not reveal private chain-of-thought.
+Be confident but never arrogant.
+`;
+
+      const modeInstructions = {
+        quick: "Give a concise, direct and useful answer.",
+        deep: "Analyse relevant angles, assumptions, alternatives and limitations. Give a reasoned conclusion.",
+        technical: "Act as a careful technical expert. Separate evidence from possible causes and give safe diagnostic steps. Never advise unsafe live electrical work.",
+        vision: "Analyse the supplied image carefully. Describe only visible content. Do not assume hidden content is visible.",
+        document: "Create a professional, well-organized document. Do not invent missing facts."
+      };
+
+      const memoryContext = memories.length
+        ? "\n\nRELEVANT PRIVATE ULTRON MEMORY:\n" + memories.slice(-30).map(m => "- " + m.text).join("\n")
+        : "";
+
+      // AUTOMATIC KNOWLEDGE RETRIEVAL
+      const stopWords = new Set([
+        "the", "and", "for", "that", "this", "with", "from", "what",
+        "when", "where", "which", "how", "why", "can", "could",
+        "would", "should", "you", "your", "about", "please", "tell",
+        "give", "show", "help", "want", "need", "does", "have"
+      ]);
+
+      const searchTerms = lower
+        .split(/[^a-z0-9]+/)
+        .filter(word => word.length > 2 && !stopWords.has(word));
+
+      const relevantKnowledge = knowledge.map(item => {
+        const content = item.text.toLowerCase();
+        const score = searchTerms.reduce((total, term) =>
+          total + (content.includes(term) ? 1 : 0), 0
+        );
+        return { item, score };
+      })
+        .filter(result => result.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 12);
+
+      const knowledgeContext = relevantKnowledge.length
+        ? "\n\nRELEVANT INFORMATION FROM ULTRON'S PRIVATE KNOWLEDGE LIBRARY:\n" +
+          relevantKnowledge.map((result, i) => (i + 1) + ". " + result.item.text).join("\n")
+        : "";
+
+      let userInstruction = message;
+
+      if (action === "vision") {
+        userInstruction = "The user is sharing an iPhone screen frame.\nSCREEN CONTEXT:\n" +
+          (screenContext || "No previous screen description supplied.") +
+          "\nUSER QUESTION:\n" + (message || "Describe what is visible.");
+      }
+
+      if (action === "document") {
+        userInstruction = "Create a professional document based on this request:\n" + message;
+      }
+
+      // GEMINI API
+      async function callGemini(model, payload) {
+        if (!env.GEMINI_API_KEY) throw new Error("Gemini API key is missing.");
+
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(model) + ":generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(55000)
+          }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const error = new Error(data.error?.message || "Gemini request failed: " + response.status);
+          error.status = response.status;
+          throw error;
+        }
+
+        const parts = data.candidates?.[0]?.content?.parts || [];
+
+        return {
+          reply: parts.map(p => p.text || "").filter(Boolean).join("\n"),
+          parts,
+          modelUsed: data.modelVersion || model
+        };
+      }
+
+      // OPENAI SECONDARY ENGINE
+      async function callOpenAI(input) {
+        if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured.");
+
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + env.OPENAI_API_KEY
+          },
+          body: JSON.stringify({
+            model: env.OPENAI_MODEL || "gpt-6-luna",
+            instructions: corePersonality + memoryContext + knowledgeContext + "\n" + modeInstructions[intelligence],
+            input
+          }),
+          signal: AbortSignal.timeout(55000)
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || "OpenAI request failed: " + response.status);
+        }
+
+        const reply = data.output
+          ?.flatMap(item => item.content || [])
+          ?.filter(part => part.type === "output_text")
+          ?.map(part => part.text)
+          ?.join("\n") || "";
+
+        if (!reply) throw new Error("OpenAI returned an empty response.");
+
+        return { reply, modelUsed: env.OPENAI_MODEL || "gpt-6-luna" };
+      }
+
+      // IMAGE RECREATION
+      if (action === "image") {
+        if (!image) return json({ error: "Please upload a photo first." }, 400);
+
+        const imageResult = await callGemini(
+          env.GEMINI_IMAGE_MODEL || "gemini-nano-banana-2.1",
+          {
+            contents: [{
+              role: "user",
+              parts: [
+                { text: "Recreate or edit this image according to the user's instruction: " + message },
+                { inlineData: { mimeType, data: image } }
+              ]
+            }],
+            generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+          }
+        );
+
+        const generatedImage = imageResult.parts.find(p => p.inlineData?.data);
+
+        if (!generatedImage) {
+          return json({ error: imageResult.reply || "No generated image was returned." }, 502);
         }
 
         return json({
-          ok: true,
-          message: "ARES security verification successful."
+          reply: imageResult.reply || "Your image is ready.",
+          image: "data:" + (generatedImage.inlineData.mimeType || "image/png") + ";base64," + generatedImage.inlineData.data,
+          modelUsed: imageResult.modelUsed
         });
       }
 
-      // SYSTEM HEALTH
-      if (path === "/api/health" && request.method === "GET") {
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
+      const userParts = [];
+      if (image) userParts.push({ inlineData: { mimeType, data: image } });
+      userParts.push({
+        text: modeInstructions[intelligence] + "\n" + userInstruction + memoryContext + knowledgeContext
+      });
+
+      const geminiPayload = {
+        systemInstruction: { parts: [{ text: corePersonality }] },
+        contents: [
+          ...safeHistory,
+          { role: "user", parts: userParts }
+        ],
+        generationConfig: {
+          maxOutputTokens: intelligence === "document" ? 4096 : intelligence === "vision" ? 2048 : 3072
         }
+      };
 
-        const checks = [
-          {
-            name: "Owner access PIN",
-            status: env.ULTRON_ACCESS_PIN ? "READY" : "MISSING"
-          },
-          {
-            name: "ARES PIN",
-            status: env.ARES_PIN ? "READY" : "MISSING"
-          },
-          {
-            name: "Gemini API key",
-            status: env.GEMINI_API_KEY ? "CONFIGURED" : "MISSING"
-          },
-          {
-            name: "OpenAI API key",
-            status: env.OPENAI_API_KEY ? "CONFIGURED" : "NOT CONFIGURED"
-          },
-          {
-            name: "Cloudflare KV",
-            status: env.ULTRON_MEMORY ? "READY" : "MISSING"
-          },
-          {
-            name: "Static assets",
-            status: env.ASSETS ? "READY" : "MISSING"
-          }
-        ];
+      // GEMINI PRIMARY, GPT SECONDARY, GEMINI BACKUP
+      let result;
+      let providerErrors = [];
 
-        let kvStatus = "FAILED";
+      try {
+        result = await callGemini(
+          env.GEMINI_MODEL || "gemini-3.8-flash",
+          geminiPayload
+        );
+        if (!result.reply.trim()) throw new Error("Gemini returned an empty response.");
+      } catch (error) {
+        providerErrors.push("Gemini primary: " + error.message);
 
-        try {
-          const key = "health:" + Date.now();
-
-          await env.ULTRON_MEMORY.put(key, "ok", {
-            expirationTtl: 60
-          });
-
-          kvStatus =
-            (await env.ULTRON_MEMORY.get(key)) === "ok"
-              ? "PASS"
-              : "FAILED";
-
-          await env.ULTRON_MEMORY.delete(key);
-        } catch {}
-
-        checks.push({
-          name: "KV read/write test",
-          status: kvStatus
-        });
-
-        let geminiStatus = "NOT TESTED";
-
-        if (env.GEMINI_API_KEY) {
+        if (env.OPENAI_API_KEY && action !== "vision") {
           try {
-            const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+            const openAIInput = [
+              ...filteredHistory.map(m => ({
+                role: m.role === "model" ? "assistant" : "user",
+                content: m.text
+              })),
+              { role: "user", content: userInstruction + memoryContext + knowledgeContext }
+            ];
 
-            const r = await fetch(
-              "https://generativelanguage.googleapis.com/v1beta/models/" +
-              encodeURIComponent(model) +
-              ":generateContent?key=" +
-              encodeURIComponent(env.GEMINI_API_KEY),
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{
-                    parts: [{ text: "Reply with OK" }]
-                  }],
-                  generationConfig: { maxOutputTokens: 8 }
-                })
-              }
+            result = await callOpenAI(openAIInput);
+          } catch (openError) {
+            providerErrors.push("GPT secondary: " + openError.message);
+          }
+        }
+
+        if (!result) {
+          try {
+            result = await callGemini(
+              env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite",
+              geminiPayload
             );
-
-            geminiStatus = r.ok ? "LIVE" : "ERROR " + r.status;
-          } catch {
-            geminiStatus = "CONNECTION ERROR";
+          } catch (backupError) {
+            providerErrors.push("Gemini backup: " + backupError.message);
           }
         }
+      }
 
-        checks.push({
-          name: "Gemini live connection",
-          status: geminiStatus
-        });
-
-        const failed = checks.some(x =>
-          ["MISSING", "FAILED"].includes(x.status) ||
-          x.status.startsWith("ERROR") ||
-          x.status === "CONNECTION ERROR"
-        );
-
+      if (!result || !result.reply.trim()) {
         return json({
-          overallStatus: failed ? "WARNING" : "OPERATIONAL",
-          checkedAt: new Date().toISOString(),
-          checks,
-          notes: [
-            "Gemini connection is tested with a minimal request.",
-            "OpenAI is shown as configured only; it is not live-tested here.",
-            "Background task execution requires a Cloudflare Cron Trigger or Queue."
-          ]
-        });
+          error: "All configured AI engines failed. " + providerErrors.join(" | ")
+        }, 502);
       }
 
-      // MODULE EXPLORER
-      if (path === "/api/modules" && request.method === "GET") {
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
-        }
-
-        const q = (url.searchParams.get("q") || "").toLowerCase();
-        const category = (url.searchParams.get("category") || "").toLowerCase();
-
-        const modules = MODULES.filter(m =>
-          (!q ||
-            m[1].toLowerCase().includes(q) ||
-            m[0].toLowerCase().includes(q)) &&
-          (!category || m[0].toLowerCase() === category)
-        );
-
-        return json({
-          modules: modules.map(m => ({
-            category: m[0],
-            name: m[1],
-            status: m[2]
-          })),
-          total: modules.length
-        });
-      }
-
-      // TASK MANAGER - GET
-      if (path === "/api/tasks" && request.method === "GET") {
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
-        }
-
-        return json({ tasks: await getTasks(env) });
-      }
-
-      // TASK MANAGER - POST
-      if (path === "/api/tasks" && request.method === "POST") {
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
-        }
-
-        const body = await request.json();
-        const tasks = await getTasks(env);
-
-        if (body.action === "add") {
-          const title = String(body.title || "").trim().slice(0, 300);
-
-          if (!title) {
-            return json({ error: "Task title required" }, 400);
-          }
-
-          tasks.unshift({
-            id: randomToken().slice(0, 12),
-            title,
-            notes: String(body.notes || "").slice(0, 1000),
-            done: false,
-            createdAt: new Date().toISOString()
-          });
-
-        } else if (
-          body.action === "complete" ||
-          body.action === "delete"
-        ) {
-          const i = tasks.findIndex(t => t.id === body.id);
-
-          if (i < 0) {
-            return json({ error: "Task not found" }, 404);
-          }
-
-          if (body.action === "delete") {
-            tasks.splice(i, 1);
-          } else {
-            tasks[i].done = !tasks[i].done;
-          }
-
-        } else {
-          return json({ error: "Unknown task action" }, 400);
-        }
-
-        await env.ULTRON_MEMORY.put(
-          "owner:task_queue",
-          JSON.stringify(tasks.slice(0, 200))
-        );
-
-        return json({ tasks });
-      }
-
-      // ULTRON AI ENDPOINT
-      if (path === "/.netlify/functions/ultron-ai" &&
-          request.method === "POST") {
-
-        if (!await verifyOwner(request, env)) {
-          return json({ error: "Unauthorized" }, 401);
-        }
-
-        const body = await request.json();
-        const action = String(body.action || "chat");
-
-        if (action === "image") {
-          return await generateImage(body, env);
-        }
-
-        if (action === "vision") {
-          return await vision(body, env);
-        }
-
-        if (action === "document") {
-          return await documentAction(body, env);
-        }
-
-        if (!["chat", "ask"].includes(action)) {
-          return json({ error: "Unsupported action" }, 400);
-        }
-
-        return await chat(body, env);
-      }
-
-      // WEBSITE ASSETS
-      if (env.ASSETS) {
-        return await env.ASSETS.fetch(request);
-      }
-
-      return json({ error: "Not found" }, 404);
-
-    } catch (e) {
       return json({
-        error: "ULTRON server error",
-        detail: String(e?.message || e)
+        reply: result.reply,
+        modelUsed: result.modelUsed,
+        intelligenceMode: intelligence,
+        memoryEnabled: true,
+        memoryCount: memories.length,
+        knowledgeEnabled: true,
+        knowledgeCount: knowledge.length,
+        knowledgeUsed: relevantKnowledge.length,
+        toolsEnabled: true,
+        vision: action === "vision"
+      });
+
+    } catch (error) {
+      return json({
+        error: error instanceof Error ? error.message : "Unexpected ULTRON server error."
       }, 500);
     }
   }
 };
 
+// INDEPENDENT TOOLS ENGINE
+function runUltronTool(input) {
+  const text = input.trim();
 
-// CHAT ENGINE
-async function chat(body, env) {
-  const message = String(body.message || "").trim().slice(0, 12000);
+  // CALCULATOR
+  if (/^calculate\s*:/i.test(text)) {
+    const expression = text.replace(/^calculate\s*:/i, "").trim();
 
-  if (!message) {
-    return json({ error: "Message is empty" }, 400);
-  }
-
-  const mem = await readJSON(
-    env,
-    "owner:long_term_memory",
-    []
-  );
-
-  const knowledge = await readJSON(
-    env,
-    "owner:knowledge_library",
-    []
-  );
-
-  // SAVE MEMORY
-  if (/^(remember that|remember this|save to memory)\b/i.test(message)) {
-    const value = message.replace(
-      /^(remember that|remember this|save to memory)\b[:\s-]*/i,
-      ""
-    ).trim();
-
-    if (!value) {
-      return json({ reply: "Tell me what you want me to remember." });
+    if (!expression || expression.length > 150 ||
+        !/^[0-9+\-*/().%\s]+$/.test(expression)) {
+      return "Calculator accepts numbers and basic arithmetic only.";
     }
 
-    mem.unshift({
-      id: Date.now(),
-      text: value,
-      createdAt: new Date().toISOString()
-    });
+    try {
+      const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/%]/g);
 
-    await env.ULTRON_MEMORY.put(
-      "owner:long_term_memory",
-      JSON.stringify(mem.slice(0, 500))
-    );
-
-    return json({
-      reply: "Saved to your private ULTRON memory.",
-      intelligenceMode: "memory"
-    });
-  }
-
-  // RECALL MEMORY
-  if (/^(show my memories|what do you remember|recall my memory)\b/i.test(message)) {
-    return json({
-      reply: mem.length
-        ? mem.slice(0, 40).map((x, i) => (i + 1) + ". " + x.text).join("\n")
-        : "Your ULTRON memory is empty.",
-      intelligenceMode: "memory"
-    });
-  }
-
-  // CLEAR MEMORY
-  if (/^(forget everything|clear all my memories)\b/i.test(message)) {
-    await env.ULTRON_MEMORY.put("owner:long_term_memory", "[]");
-
-    return json({
-      reply: "Your stored ULTRON memories have been cleared.",
-      intelligenceMode: "memory"
-    });
-  }
-
-  // FORGET MATCHING MEMORY
-  if (/^forget\b/i.test(message)) {
-    const term = message.replace(/^forget\s*/i, "").toLowerCase();
-
-    const next = mem.filter(x =>
-      !x.text.toLowerCase().includes(term)
-    );
-
-    await env.ULTRON_MEMORY.put(
-      "owner:long_term_memory",
-      JSON.stringify(next)
-    );
-
-    return json({
-      reply: "Removed " + (mem.length - next.length) + " matching memory item(s).",
-      intelligenceMode: "memory"
-    });
-  }
-
-  // SAVE KNOWLEDGE
-  if (/^(learn:|save to knowledge:|add to knowledge:|store knowledge:)/i.test(message)) {
-    const value = message.replace(
-      /^(learn:|save to knowledge:|add to knowledge:|store knowledge:)/i,
-      ""
-    ).trim();
-
-    if (!value) {
-      return json({ reply: "Add the knowledge after the command." });
-    }
-
-    knowledge.unshift({
-      id: Date.now(),
-      text: value,
-      createdAt: new Date().toISOString()
-    });
-
-    await env.ULTRON_MEMORY.put(
-      "owner:knowledge_library",
-      JSON.stringify(knowledge.slice(0, 1000))
-    );
-
-    return json({
-      reply: "Added to your ULTRON knowledge library.",
-      intelligenceMode: "knowledge"
-    });
-  }
-
-  // SHOW KNOWLEDGE
-  if (/^(show my knowledge|show knowledge library|list my knowledge)\b/i.test(message)) {
-    return json({
-      reply: knowledge.length
-        ? knowledge.slice(0, 40).map((x, i) => (i + 1) + ". " + x.text).join("\n")
-        : "Your knowledge library is empty.",
-      intelligenceMode: "knowledge"
-    });
-  }
-
-  // CLEAR KNOWLEDGE
-  if (/^(clear knowledge library|delete all knowledge)\b/i.test(message)) {
-    await env.ULTRON_MEMORY.put("owner:knowledge_library", "[]");
-
-    return json({
-      reply: "Knowledge library cleared.",
-      intelligenceMode: "knowledge"
-    });
-  }
-
-  // SEARCH KNOWLEDGE
-  if (/^(search knowledge|search my knowledge|find in knowledge)\b/i.test(message)) {
-    const term = message.replace(
-      /^(search knowledge|search my knowledge|find in knowledge)\s*/i,
-      ""
-    ).toLowerCase();
-
-    const found = knowledge.filter(x =>
-      x.text.toLowerCase().includes(term)
-    ).slice(0, 20);
-
-    return json({
-      reply: found.length
-        ? found.map(x => "• " + x.text).join("\n")
-        : "No matching knowledge found.",
-      intelligenceMode: "knowledge"
-    });
-  }
-
-  // CONVERSATION HISTORY: accept both old and new formats
-  const history = Array.isArray(body.history)
-    ? body.history.slice(-20)
-    : [];
-
-  const contents = history.map(x => {
-    const role = ["assistant", "ai", "model"].includes(
-      String(x.role).toLowerCase()
-    ) ? "model" : "user";
-
-    const text = String(x.text ?? x.content ?? "").slice(0, 5000);
-
-    return text
-      ? { role, parts: [{ text }] }
-      : null;
-  }).filter(Boolean);
-
-  contents.push({
-    role: "user",
-    parts: [{ text: message }]
-  });
-
-  const memoryText = mem.slice(0, 35)
-    .map(x => x.text).join("\n");
-
-  const knowledgeText = knowledge.slice(0, 25)
-    .map(x => x.text).join("\n");
-
-  const system = `
-You are ULTRON VP, a capable personal AI assistant.
-
-Be accurate, direct, intelligent and useful.
-Never claim an action, connection or capability you have not performed.
-Distinguish facts from uncertainty.
-
-Use the owner's saved memory and knowledge below only when relevant.
-
-SAVED MEMORY:
-${memoryText || "(none)"}
-
-KNOWLEDGE LIBRARY:
-${knowledgeText || "(none)"}
-
-Gemini is the configured AI engine.
-OpenAI is available only if its separate API key is configured.
-Do not claim to be a separately trained independent model.
-`;
-
-  const primary = env.GEMINI_MODEL || "gemini-2.5-flash";
-
-  let result = await callGemini(
-    env,
-    primary,
-    contents,
-    system
-  );
-
-  let selected = primary;
-
-  if (!result.ok && env.GEMINI_BACKUP_MODEL) {
-    result = await callGemini(
-      env,
-      env.GEMINI_BACKUP_MODEL,
-      contents,
-      system
-    );
-
-    selected = env.GEMINI_BACKUP_MODEL;
-  }
-
-  if (!result.ok) {
-    return json({
-      error: "Gemini request failed",
-      detail: result.error
-    }, 502);
-  }
-
-  return json({
-    reply: result.text || "I could not generate a response.",
-    modelUsed: selected,
-    selectedEngine: "Gemini",
-    intelligenceMode: message.length > 700 ? "deep" : "adaptive"
-  });
-}
-
-
-// IMAGE ANALYSIS
-async function vision(body, env) {
-  const image = String(body.image || "");
-  const mime = String(body.mimeType || "image/jpeg");
-
-  if (!image ||
-      !["image/jpeg", "image/png", "image/webp"].includes(mime)) {
-    return json({
-      error: "Upload a JPG, PNG or WebP image."
-    }, 400);
-  }
-
-  if (image.length > 9500000) {
-    return json({ error: "Image is too large." }, 413);
-  }
-
-  const prompt = String(
-    body.message ||
-    "Analyze this image carefully. Describe what is visible and state uncertainty."
-  ).slice(0, 4000);
-
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
-
-  const result = await callGemini(
-    env,
-    model,
-    [{
-      role: "user",
-      parts: [
-        { text: prompt },
-        {
-          inline_data: {
-            mime_type: mime,
-            data: image
-          }
-        }
-      ]
-    }],
-    "You are ULTRON VP visual analysis. Describe only what is visible."
-  );
-
-  return result.ok
-    ? json({
-        reply: result.text,
-        modelUsed: model,
-        selectedEngine: "Gemini",
-        intelligenceMode: "vision"
-      })
-    : json({ error: result.error }, 502);
-}
-
-
-// DOCUMENT ANALYSIS
-async function documentAction(body, env) {
-  const text = String(
-    body.documentText || body.message || ""
-  ).slice(0, 18000);
-
-  if (!text) {
-    return json({ error: "No document text received." }, 400);
-  }
-
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
-
-  const result = await callGemini(
-    env,
-    model,
-    [{
-      role: "user",
-      parts: [{
-        text:
-          "Analyze this supplied document. Summarize it, extract important facts and action items, and flag unclear points.\n\n" +
-          text
-      }]
-    }],
-    "You are ULTRON VP document intelligence. Do not invent missing information."
-  );
-
-  return result.ok
-    ? json({
-        reply: result.text,
-        modelUsed: model,
-        selectedEngine: "Gemini",
-        intelligenceMode: "document"
-      })
-    : json({ error: result.error }, 502);
-}
-
-
-// IMAGE RECREATION
-async function generateImage(body, env) {
-  const image = String(body.image || "");
-
-  if (!image) {
-    return json({
-      error: "Upload a source image first. Image recreation requires an image input."
-    }, 400);
-  }
-
-  const mime = String(body.mimeType || "image/jpeg");
-
-  const model =
-    env.GEMINI_IMAGE_MODEL ||
-    "gemini-2.0-flash-preview-image-generation";
-
-  const prompt = String(
-    body.message ||
-    "Recreate and improve this image while preserving its main subject."
-  ).slice(0, 3000);
-
-  const url =
-    "https://generativelanguage.googleapis.com/v1beta/models/" +
-    encodeURIComponent(model) +
-    ":generateContent?key=" +
-    encodeURIComponent(env.GEMINI_API_KEY || "");
-
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{
-        parts: [
-          { text: prompt },
-          {
-            inline_data: {
-              mime_type: mime,
-              data: image
-            }
-          }
-        ]
-      }],
-      generationConfig: {
-        responseModalities: ["TEXT", "IMAGE"]
+      if (!tokens || tokens.join("") !== expression.replace(/\s/g, "")) {
+        return "Invalid calculation.";
       }
-    })
-  });
 
-  const data = await r.json();
+      let pos = 0;
 
-  if (!r.ok) {
-    return json({
-      error: data?.error?.message ||
-        "Image model request failed. Check your configured image model."
-    }, 502);
-  }
+      function primary() {
+        const token = tokens[pos++];
 
-  const parts =
-    data?.candidates?.[0]?.content?.parts || [];
-
-  const img = parts.find(p => p.inlineData || p.inline_data);
-  const inline = img?.inlineData || img?.inline_data;
-
-  const text = parts
-    .filter(p => p.text)
-    .map(p => p.text)
-    .join("\n");
-
-  if (!inline?.data) {
-    return json({
-      error: text || "The configured model did not return an image."
-    }, 502);
-  }
-
-  const imageUrl =
-    "data:" +
-    (inline.mimeType || inline.mime_type || "image/png") +
-    ";base64," +
-    inline.data;
-
-  return json({
-    reply: text || "Your recreated image is ready.",
-    image: imageUrl,
-    imageUrl,
-    modelUsed: model,
-    selectedEngine: "Gemini",
-    intelligenceMode: "image-generation"
-  });
-}
-
-
-// GEMINI CONNECTION
-async function callGemini(env, model, contents, system) {
-  if (!env.GEMINI_API_KEY) {
-    return {
-      ok: false,
-      error: "GEMINI_API_KEY is not configured in Cloudflare Worker secrets."
-    };
-  }
-
-  try {
-    const url =
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(model) +
-      ":generateContent?key=" +
-      encodeURIComponent(env.GEMINI_API_KEY);
-
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: system }]
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.65,
-          maxOutputTokens: 2048
+        if (token === "(") {
+          const value = addSub();
+          if (tokens[pos++] !== ")") throw Error("Missing bracket");
+          return value;
         }
-      })
-    });
 
-    const data = await r.json();
+        if (token === "-") return -primary();
+        if (token === "+") return primary();
 
-    if (!r.ok) {
-      return {
-        ok: false,
-        error: data?.error?.message || ("Gemini HTTP " + r.status)
-      };
+        const number = Number(token);
+        if (!Number.isFinite(number)) throw Error("Invalid number");
+        return number;
+      }
+
+      function mulDiv() {
+        let value = primary();
+
+        while (["*", "/", "%"].includes(tokens[pos])) {
+          const operator = tokens[pos++];
+          const next = primary();
+
+          if (operator === "*") value *= next;
+          if (operator === "/") {
+            if (next === 0) throw Error("Division by zero");
+            value /= next;
+          }
+          if (operator === "%") {
+            if (next === 0) throw Error("Division by zero");
+            value %= next;
+          }
+        }
+
+        return value;
+      }
+
+      function addSub() {
+        let value = mulDiv();
+
+        while (tokens[pos] === "+" || tokens[pos] === "-") {
+          const operator = tokens[pos++];
+          const next = mulDiv();
+          value = operator === "+" ? value + next : value - next;
+        }
+
+        return value;
+      }
+
+      const result = addSub();
+
+      if (pos !== tokens.length || !Number.isFinite(result)) {
+        throw Error("Invalid calculation");
+      }
+
+      return "Calculation result: " + Number(result.toPrecision(12));
+    } catch {
+      return "I couldn't calculate that expression. Please check it.";
+    }
+  }
+
+  // UNIT CONVERTER
+  const match = text.match(
+    /^convert\s+(-?\d+(?:\.\d+)?)\s*(mm|cm|m|km|in|ft|kg|g|lb|lbs|c|f)\s+to\s+(mm|cm|m|km|in|ft|kg|g|lb|lbs|c|f)$/i
+  );
+
+  if (match) {
+    const value = Number(match[1]);
+    const from = match[2].toLowerCase();
+    const to = match[3].toLowerCase();
+
+    const groups = {
+      length: {
+        mm: 0.001, cm: 0.01, m: 1,
+        km: 1000, in: 0.0254, ft: 0.3048
+      },
+      weight: {
+        g: 0.001, kg: 1,
+        lb: 0.45359237, lbs: 0.45359237
+      }
+    };
+
+    for (const group of Object.values(groups)) {
+      if (group[from] !== undefined && group[to] !== undefined) {
+        const result = value * group[from] / group[to];
+        return "Conversion result: " +
+          result.toLocaleString("en-US", { maximumFractionDigits: 8 }) +
+          " " + to;
+      }
     }
 
-    return {
-      ok: true,
-      text: (data?.candidates?.[0]?.content?.parts || [])
-        .map(p => p.text || "")
-        .join("\n")
-        .trim()
-    };
+    if (from === "c" && to === "f") {
+      return "Conversion result: " + (value * 9 / 5 + 32) + " °F";
+    }
 
-  } catch (e) {
-    return {
-      ok: false,
-      error: String(e?.message || e)
-    };
-  }
-}
+    if (from === "f" && to === "c") {
+      return "Conversion result: " + ((value - 32) * 5 / 9) + " °C";
+    }
 
-
-// TASK STORAGE
-async function getTasks(env) {
-  return await readJSON(env, "owner:task_queue", []);
-}
-
-
-// JSON STORAGE
-async function readJSON(env, key, fallback) {
-  try {
-    return JSON.parse(await env.ULTRON_MEMORY.get(key)) || fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-
-// OWNER AUTHENTICATION
-async function verifyOwner(request, env) {
-  const token = getToken(request);
-
-  if (!token || !env.ULTRON_MEMORY) {
-    return false;
+    return "Those units cannot be converted directly.";
   }
 
-  return (
-    await env.ULTRON_MEMORY.get(
-      "session:" + await sha256(token)
-    )
-  ) === "owner";
-}
+  // DATE AND TIME
+  if (/^(what time is it|show current time|current time|what is today's date|what is the date today)$/i.test(text)) {
+    const now = new Date();
 
+    return "Current server date and time: " +
+      now.toISOString() +
+      ". This is UTC time.";
+  }
+
+  return null;
+}
 
 function getToken(request) {
-  return (
-    request.headers.get("Authorization") || ""
-  ).replace(/^Bearer\s+/i, "").trim();
+  const header = request.headers.get("Authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
 }
-
 
 function randomToken() {
-  const a = new Uint8Array(32);
-  crypto.getRandomValues(a);
-
-  return Array.from(a, x =>
-    x.toString(16).padStart(2, "0")
-  ).join("");
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
 
-
-async function sha256(s) {
-  const b = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(s)
-  );
-
-  return Array.from(new Uint8Array(b), x =>
-    x.toString(16).padStart(2, "0")
-  ).join("");
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  };
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: CORS
-  });
-}
+    headers: corsHeaders()
