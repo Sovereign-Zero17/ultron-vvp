@@ -2,16 +2,23 @@ name: ULTRONVP
 
 options:
   bundleIdPrefix: com.ultronvp
+  deploymentTarget:
+    iOS: "16.0"
 
 targets:
   ULTRONVP:
     type: application
     platform: iOS
-    deploymentTarget: "16.0"
     sources:
-      - path: ULTRONVP
+      - path: .
+        excludes:
+          - BroadcastExtension
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.ultronvp.app
-      SWIFT_VERSION: "5.0"
-      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-      GENERATE_INFOPLIST_FILE: YES
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ultronvp.app
+        PRODUCT_NAME: ULTRONVP
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ULTRON VP
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
