@@ -1,9 +1,90 @@
+// ADDITIVE ULTRON MODULE REGISTRY (keeps all existing endpoints & functions intact)
+const ULTRON_MODULE_DOMAINS = {
+  core_command: {
+    label: "Core, Command & Evolution",
+    defaultAction: "chat",
+    instruction: "Operate as ULTRON VP executive command layer. Be structured, decisive, and explicit about assumptions."
+  },
+  digital_twin_memory: {
+    label: "Digital Twin, Knowledge & Memory",
+    defaultAction: "chat",
+    instruction: "Map entities, relationships, timelines, and verifiable memory records. Flag unconfirmed claims."
+  },
+  reasoning_sim: {
+    label: "Reasoning, Council & Simulation",
+    defaultAction: "chat",
+    instruction: "Run multi-angle analysis, trade-offs, failure modes, and scenario branches before recommending action."
+  },
+  forge_builders: {
+    label: "Code, App, UI, Media & Doc Forges",
+    defaultAction: "document",
+    instruction: "Produce clean, copy-ready specifications, code, schemas, or structured deliverables with clear placeholders."
+  },
+  security_reliability: {
+    label: "Security, Audit & Recovery",
+    defaultAction: "chat",
+    instruction: "Prioritize least privilege, auditability, rollback safety, and hazard warnings. Never invent telemetry."
+  },
+  autonomy_ops: {
+    label: "Autonomy, Workflows & Orchestration",
+    defaultAction: "chat",
+    instruction: "Break work into deterministic steps, dependencies, retries, approval gates, and verification checks."
+  },
+  personal_life: {
+    label: "Personal Assistant & Life OS",
+    defaultAction: "chat",
+    instruction: "Organize schedules, habits, budgets, travel, and follow-ups concisely with actionable next steps."
+  },
+  engineering_iq: {
+    label: "Industrial & Engineering IQ",
+    defaultAction: "chat",
+    instruction: "Separate confirmed observations from hypotheses, list safe de-energized checks, and highlight hazards."
+  }
+};
+
+function normalizeModuleKey(rawName) {
+  return String(rawName || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function resolveUltronModule(rawName) {
+  const key = normalizeModuleKey(rawName);
+  if (!key) return null;
+
+  if (/MOTOR|PUMP|POOL|ELECTRIC|PIPE|HVAC|LAUNDRY|KITCHEN|ENERGY|MAINTENANCE|CIRCUIT|HYDRAULIC|THERMAL|STRUCTURE|BLUEPRINT|COMPONENT|INSPECTOR|REPAIR_SIM|PREDICTIVE|BUILDING|WATER|INVENTORY|SPARE_PARTS|EQUIPMENT|WIRING|MANUAL|FAULT_CODE|PARTS_ID/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.engineering_iq };
+  }
+  if (/SECURITY|SENTINEL|GUARD|ZERO_TRUST|ENCRYPT|THREAT|ACCESS|PRIVACY|SAFE_MODE|FAILSAFE|BLACKBOX|WATCHTOWER|AUDIT|TAMPER|BACKUP|DISASTER|LOCKDOWN|SELF_REPAIR|LOGIN_ALERT|SESSION_MAN|PERMISSION|VAULT/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.security_reliability };
+  }
+  if (/FORGE|GENERATOR|STUDIO|CODEX|BUILDER|WEBSITE|MOBILE_APP|CODE_|UI_DESIGN|3D_|VIDEO_|IMAGE_EDIT|DOCUMENT_|PRESENTATION|DATABASE_BUILD|API_INTEGRAT|TESTER|DEBUGGER|SANDBOX|REVIEW|RELEASE|DEPLOY|DEVOPS|VERSION_|OCR|TRANSLAT/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.forge_builders };
+  }
+  if (/TWIN|UNIVERSE|WORLD|MEMORY|FORENSICS|KNOWLEDGE|RESEARCH|PATENT|SCIENCE|QUANTUM|MODEL_|NEURAL|DREAM|ARCHIVE|VAULT/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.digital_twin_memory };
+  }
+  if (/REASONING|COGNITION|DECISION|STRATEGY|COUNCIL|HIVE|SWARM|SIMULATOR|SCENARIO|PREDICT|FORESIGHT|DISCOVERY|DETECTIVE|SYNTHESIS|MATHEMATICS|DEBATE|UNCERTAINTY|FACT_VERIF|ROOT_CAUSE/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.reasoning_sim };
+  }
+  if (/FLOW|TRIGGER|QUEUE|DELEGATE|APPROVAL|WATCHDOG|RETRY|SCHEDULER|WORKFLOW|AGENT|AUTOPILOT|ORCHESTRA|BACKGROUND|EVENT_DRIVEN|CONDITIONAL|PRIORIT|BRIEFING/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.autonomy_ops };
+  }
+  if (/FINANCE|FINCORE|MEDIC|HEALTH|LEGAL|NAVIGATOR|MAPS|TRAVEL|WEATHER|ORGANIZER|LIFECORE|DAYCORE|LEARNCORE|WORKCORE|ACADEMY|ROUTINE|CALENDAR|EMAIL|MEETING|REMINDER|GOAL|HABIT|EXPENSE|ADMIN|FOLLOW_UP|NOTIFICATION/.test(key)) {
+    return { key, ...ULTRON_MODULE_DOMAINS.personal_life };
+  }
+  return { key, ...ULTRON_MODULE_DOMAINS.core_command };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     const ULTRON_ENDPOINT = "/.netlify/functions/ultron-ai";
     const ARES_ENDPOINT = "/api/ares/verify";
+    const MODULES_ENDPOINT = "/api/ultron/modules";
 
     // Handle ARES verification
     if (url.pathname === ARES_ENDPOINT) {
@@ -44,6 +125,26 @@ export default {
           error: "Invalid ARES verification request."
         }, 400);
       }
+    }
+
+    // Registered ULTRON module catalog endpoint
+    if (url.pathname === MODULES_ENDPOINT) {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: corsHeaders()
+        });
+      }
+
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+
+      return json({
+        domains: ULTRON_MODULE_DOMAINS,
+        totalDomains: Object.keys(ULTRON_MODULE_DOMAINS).length,
+        endpoint: ULTRON_ENDPOINT
+      });
     }
 
     // Serve existing website assets
@@ -113,6 +214,12 @@ export default {
       const screenContext = typeof body.screenContext === "string"
         ? body.screenContext.slice(0, 4000)
         : "";
+
+      const requestedModule = typeof body.module === "string"
+        ? body.module.slice(0, 120)
+        : "";
+
+      const activeModule = resolveUltronModule(requestedModule);
 
       if (!message && !image) {
         return json({
@@ -315,6 +422,10 @@ Do not invent names, dates, amounts or commitments.
 Use placeholders when essential details are missing.
 `;
           break;
+      }
+
+      if (activeModule) {
+        modeInstruction += `\nACTIVE MODULE: ${activeModule.key}\n${activeModule.instruction}\n`;
       }
 
       // PREPARE USER INPUT
@@ -531,7 +642,8 @@ ${message}
             (generatedImage.inlineData.mimeType || "image/png") +
             ";base64," +
             generatedImage.inlineData.data,
-          modelUsed: imageResult.modelUsed
+          modelUsed: imageResult.modelUsed,
+          module: activeModule ? activeModule.key : null
         });
       }
 
@@ -617,7 +729,8 @@ If the evidence is insufficient, clearly say so.
         modelUsed: result.modelUsed,
         intelligenceMode: intelligence,
         verification,
-        vision: action === "vision"
+        vision: action === "vision",
+        module: activeModule ? activeModule.key : null
       });
 
     } catch (error) {
