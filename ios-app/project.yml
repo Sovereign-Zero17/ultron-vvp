@@ -1,0 +1,39 @@
+name: ULTRONVP
+
+options:
+  bundleIdPrefix: com.sovereignzero
+  deploymentTarget:
+    iOS: "15.0"
+
+targets:
+  ULTRONVP:
+    type: application
+    platform: iOS
+    sources:
+      - path: UltronApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sovereignzero.ultronvp
+        PRODUCT_NAME: ULTRONVP
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BroadcastExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sovereignzero.ultronvp.broadcast
+        PRODUCT_NAME: BroadcastExtension
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).SampleHandler"
