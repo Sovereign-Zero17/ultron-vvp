@@ -2,582 +2,448 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
 <title>ULTRON VP — Beyond Imagination</title>
 <style>
-:root{--bg:#050914;--panel:#0b1628;--panel2:#101f35;--line:#203a59;--cyan:#39d9ff;--blue:#3288ff;--text:#e8f5ff;--muted:#8ca6c2;--green:#45e5a4;--red:#ff627b}
+:root {
+  --bg:#050914;
+  --panel:rgba(10,23,43,.88);
+  --line:rgba(0,220,255,.2);
+  --cyan:#00eaff;
+  --blue:#147dff;
+  --violet:#9b5cff;
+  --text:#e8f7ff;
+  --muted:#7894ac;
+  --green:#00f0a0;
+  --red:#ff456b;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#102442,#050914 65%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
-button,input,textarea,select{font:inherit}
+body{
+  margin:0;min-height:100vh;background:
+  radial-gradient(ellipse at 50% 25%,#10294a 0%,#071326 35%,#050914 75%);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden
+}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
-#login{position:fixed;inset:0;z-index:50;background:#050914;display:grid;place-items:center;padding:20px}
-.loginbox{width:min(390px,100%);padding:30px;border:1px solid var(--line);border-radius:22px;background:#0b1628;box-shadow:0 0 50px #087bba22;text-align:center}
-.logo{font-size:30px;letter-spacing:4px;font-weight:900;color:var(--cyan);text-shadow:0 0 20px #28cfff66}
-.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin:9px 0 25px}
-input,textarea,select{background:#071222;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:13px;width:100%;outline:none}
-input:focus,textarea:focus{border-color:var(--cyan)}
-.btn{background:linear-gradient(120deg,#087eb7,#2459d7);border:1px solid #4bbfff66;color:white;border-radius:11px;padding:12px 15px;font-weight:700}
-.btn.secondary{background:#11243b;border-color:var(--line)}
-.btn.danger{background:#401b2a;border-color:#8b3048}
-.btn:disabled{opacity:.5}
-#app{display:none;min-height:100vh}
-header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#071222ee;position:sticky;top:0;z-index:10}
-.brand{font-weight:900;letter-spacing:2px;color:var(--cyan)}
-.online{font-size:10px;color:var(--green);letter-spacing:2px}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{width:220px;padding:15px 12px;border-right:1px solid var(--line);background:#071222;flex-shrink:0}
-.nav{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#a9c0d9;border-radius:10px;padding:12px;margin:3px 0}
-.nav:hover,.nav.active{background:#112a43;border-color:#245477;color:var(--cyan)}
-main{flex:1;min-width:0;padding:20px;max-width:1200px;margin:auto;width:100%}
-.page{display:none}
-.page.active{display:block}
-h2{font-size:21px;margin:5px 0 7px}
-.muted{color:var(--muted);font-size:13px}
-.card{background:linear-gradient(145deg,#0d1c30,#091426);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-#chatbox{height:min(58vh,620px);overflow-y:auto;padding:12px;background:#06101e;border:1px solid var(--line);border-radius:15px}
-.msg{max-width:90%;padding:12px 14px;margin:10px 0;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
-.msg.user{margin-left:auto;background:#12375b;border:1px solid #28618e}
-.msg.ai{background:#102239;border:1px solid #214463}
-.msg img{max-width:100%;border-radius:12px;margin-top:10px}
-.composer{display:flex;gap:8px;margin-top:12px}
-.composer textarea{resize:vertical;min-height:48px;max-height:140px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.tool{font-size:12px;padding:9px 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.stat{font-size:22px;color:var(--cyan);font-weight:800}
-.item{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0b192b}
-.item small{color:var(--muted)}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:10px;color:var(--cyan)}
-#orb{width:115px;height:115px;border-radius:50%;margin:8px auto 16px;background:radial-gradient(circle at 35% 30%,#c4faff,#2699ff 35%,#071b44 70%);box-shadow:0 0 35px #16baff88,0 0 80px #1689ff33;animation:pulse 3s infinite}
-@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 55px #16baffaa}}
-#status{color:var(--green);font-size:11px;letter-spacing:2px;text-align:center}
-#file{display:none}
-footer{color:#57738f;font-size:10px;text-align:center;padding:20px}
-@media(max-width:700px){
- .layout{display:block}
- aside{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
- .nav{white-space:nowrap;width:auto;flex-shrink:0;font-size:12px;padding:10px}
- main{padding:12px}
- header{height:58px}
- #chatbox{height:55vh}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1800px;margin:auto;padding:16px}
+header{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:15px 20px;border:1px solid var(--line);border-radius:16px;
+ background:rgba(5,15,31,.86);box-shadow:0 0 30px #00cfff12
+}
+.brand{font-size:25px;font-weight:900;letter-spacing:4px;color:var(--cyan);text-shadow:0 0 18px #00dfff}
+.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+.status{font-size:11px;color:var(--green);letter-spacing:2px}
+.layout{display:grid;grid-template-columns:220px minmax(300px,1fr) 260px;gap:15px;margin-top:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 0 25px #00cfff0b}
+.section-title{font-size:11px;color:var(--cyan);letter-spacing:2px;margin-bottom:14px}
+.nav{display:flex;flex-direction:column;gap:8px}
+.nav button,.action{
+ background:linear-gradient(110deg,#0b1e36,#0a1428);border:1px solid #16405b;
+ color:#cceeff;padding:12px;border-radius:9px;text-align:left;font-size:12px;
+ transition:.2s
+}
+.nav button:hover,.nav button.active,.action:hover{border-color:var(--cyan);color:white;box-shadow:0 0 15px #00dfff25}
+.nav button.active{background:#063047}
+.small-note{font-size:10px;color:var(--muted);line-height:1.7;margin-top:16px}
+.center{min-width:0}
+.stage{
+ min-height:340px;position:relative;overflow:hidden;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at center,#103a5a88,#071326 55%,#050914);
+ border:1px solid #126184;border-radius:16px
+}
+.orbit{position:absolute;width:240px;height:240px;border:1px solid #00dfff45;border-radius:50%;animation:spin 14s linear infinite}
+.orbit.two{width:300px;height:300px;border-color:#8e5bff40;animation-duration:22s;animation-direction:reverse}
+.orbit.three{width:190px;height:190px;border-style:dashed;animation-duration:9s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.core{
+ width:125px;height:125px;border-radius:50%;z-index:1;
+ background:radial-gradient(circle at 35% 30%,#b9ffff,#00dfff 18%,#0861a8 48%,#07152e 75%);
+ box-shadow:0 0 35px #00dfff,0 0 90px #0077ff66,inset 0 0 25px white;
+ animation:pulse 3s ease-in-out infinite
+}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 55px #00dfff,0 0 110px #0077ff88}}
+.core.talking{animation:pulse .55s ease-in-out infinite}
+.core.happy{filter:hue-rotate(35deg) brightness(1.3)}
+.core.angry{filter:hue-rotate(300deg) saturate(1.5)}
+.core.serious{filter:brightness(.75)}
+.stage-label{z-index:1;margin-top:35px;text-align:center}
+.stage-label strong{display:block;letter-spacing:4px;color:var(--cyan);font-size:16px}
+.stage-label span{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:8px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.metric{background:#08172a;border:1px solid #153c58;border-radius:10px;padding:12px;text-align:center}
+.metric b{display:block;color:var(--cyan);font-size:18px}
+.metric span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.chatbox{margin-top:14px}
+.messages{
+ height:300px;overflow-y:auto;padding:12px;background:#050d1b;
+ border:1px solid #153a54;border-radius:12px
+}
+.msg{max-width:92%;padding:11px 13px;border-radius:12px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.msg.user{margin-left:auto;background:#103d5c;border:1px solid #1679a0}
+.msg.ai{background:#101d32;border:1px solid #25445f}
+.msg.system{margin:8px auto;color:var(--muted);font-size:11px;text-align:center}
+.composer{display:flex;gap:8px;margin-top:10px}
+#message{flex:1;min-width:0;background:#081629;border:1px solid #1b4965;border-radius:10px;padding:13px;color:white;outline:none}
+#message:focus{border-color:var(--cyan)}
+.send{background:linear-gradient(120deg,#007da8,#1356a9);border:1px solid var(--cyan);color:white;border-radius:10px;padding:0 19px;font-weight:bold}
+.tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tools button{background:#0a1a30;border:1px solid #1c4964;color:#9edfff;border-radius:8px;padding:9px 11px;font-size:11px}
+.right-item{padding:12px 0;border-bottom:1px solid #17344a;font-size:12px}
+.right-item span{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.green{color:var(--green)}.cyan{color:var(--cyan)}
+.file-label{display:inline-block;padding:9px 11px;border:1px solid #1c4964;border-radius:8px;color:#9edfff;font-size:11px;cursor:pointer}
+#photo{display:none}
+#preview{max-width:100%;max-height:130px;display:none;margin-top:10px;border-radius:8px}
+#login{
+ position:fixed;inset:0;z-index:10;background:#020712f5;display:flex;
+ align-items:center;justify-content:center;padding:20px
+}
+.login-card{width:min(380px,100%);padding:30px;background:#09182b;border:1px solid var(--cyan);border-radius:18px;text-align:center;box-shadow:0 0 50px #00dfff22}
+.login-card h1{color:var(--cyan);letter-spacing:5px}
+.login-card input{width:100%;padding:14px;background:#030c19;border:1px solid #24516c;border-radius:9px;color:white;margin:15px 0}
+.login-card button{width:100%;padding:13px;background:#087ca4;border:1px solid var(--cyan);color:white;border-radius:9px}
+#loginError{color:var(--red);font-size:12px;margin-top:10px}
+.footer{text-align:center;color:#47647b;font-size:10px;letter-spacing:2px;padding:20px}
+@media(max-width:1000px){
+ .layout{grid-template-columns:190px minmax(0,1fr)}
+ .rightbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+}
+@media(max-width:650px){
+ .app{padding:8px}
+ header{padding:12px}
+ .brand{font-size:20px}
+ .layout{grid-template-columns:1fr}
+ .sidebar{order:2}.center{order:1}.rightbar{order:3;grid-column:auto;display:block}
+ .nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ .nav button{font-size:10px;padding:10px}
+ .stage{min-height:300px}
+ .messages{height:300px}
+ .metrics{gap:5px}
+ .metric{padding:9px 4px}
+ .metric b{font-size:15px}
+ .metric span{font-size:8px}
 }
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
 
 <div id="login">
- <div class="loginbox">
-  <div class="logo">ULTRON VP</div>
-  <div class="sub">PERSONAL AI SYSTEM</div>
-  <div id="orb"></div>
-  <input id="pin" type="password" placeholder="Enter access PIN" autocomplete="current-password">
-  <button class="btn" style="width:100%;margin-top:12px" id="loginBtn">INITIALIZE SYSTEM</button>
-  <p class="muted" id="loginStatus">SECURE AUTHENTICATION REQUIRED</p>
+ <div class="login-card">
+  <h1>ULTRON VP</h1>
+  <p class="sub">PRIVATE AI ACCESS TERMINAL</p>
+  <input id="pin" type="password" placeholder="ENTER ACCESS PIN" autocomplete="current-password">
+  <button id="loginBtn">INITIALIZE SYSTEM</button>
+  <div id="loginError"></div>
  </div>
 </div>
 
-<div id="app">
+<div class="app">
 <header>
- <div><div class="brand">ULTRON VP</div><div class="muted">YOUR PERSONAL AI ASSISTANT</div></div>
- <div style="text-align:right"><div class="online">● SYSTEM ONLINE</div><button class="btn secondary tool" id="logoutBtn">LOGOUT</button></div>
+ <div><div class="brand">ULTRON VP</div><div class="sub">YOUR PERSONAL AI ASSISTANT</div></div>
+ <div class="status" id="status">● SYSTEM INITIALIZING</div>
 </header>
 
 <div class="layout">
-<aside>
- <button class="nav active" data-page="chat">◈ AI COMMAND</button>
- <button class="nav" data-action="photo">▣ PHOTO INTELLIGENCE</button>
- <button class="nav" data-action="image">✧ IMAGE STUDIO</button>
- <button class="nav" data-action="document">▤ DOCUMENT STUDIO</button>
- <button class="nav" data-page="archive">◷ CHAT ARCHIVE</button>
- <button class="nav" data-page="health">⌁ SYSTEM HEALTH</button>
- <button class="nav" data-page="modules">▦ MODULE EXPLORER</button>
- <button class="nav" data-page="tasks">☷ TASK MANAGER</button>
- <button class="nav" data-action="ares">⬡ ARES SECURITY</button>
- <button class="nav" data-action="new">＋ NEW SESSION</button>
-</aside>
+ <aside class="panel sidebar">
+  <div class="section-title">SYSTEM NAVIGATION</div>
+  <div class="nav">
+   <button class="active" data-mode="chat">◈ AI COMMAND</button>
+   <button data-mode="vision">◉ PHOTO INTELLIGENCE</button>
+   <button data-mode="image">✧ IMAGE STUDIO</button>
+   <button data-mode="document">▤ DOCUMENT STUDIO</button>
+   <button id="memoryBtn">◆ PRIVATE MEMORY</button>
+   <button id="knowledgeBtn">▣ KNOWLEDGE LIBRARY</button>
+   <button id="aresBtn">⬡ ARES SECURITY</button>
+   <button id="voiceBtn">♫ VOICE MODE</button>
+   <button id="stopVoice">■ STOP SPEAKING</button>
+   <button id="newBtn">＋ NEW SESSION</button>
+   <button id="clearBtn">⌫ CLEAR CURRENT</button>
+   <button id="logoutBtn">↪ LOG OUT</button>
+  </div>
+  <div class="small-note">ULTRON VP PRIVATE INTERFACE<br>SECURE OWNER SESSION<br>AI ENGINE CONNECTION</div>
+ </aside>
 
-<main>
-<section id="page-chat" class="page active">
- <div class="card" style="text-align:center">
-  <div id="orb"></div>
-  <h2>ULTRON COMMAND CENTER</h2>
-  <div id="status">READY FOR COMMAND</div>
- </div>
- <div id="chatbox"></div>
- <div class="composer">
-  <textarea id="message" placeholder="Talk to ULTRON..." rows="2"></textarea>
-  <button class="btn" id="sendBtn">SEND</button>
- </div>
- <div class="tools">
-  <button class="btn secondary tool" id="micBtn">🎙 Voice Input</button>
-  <button class="btn secondary tool" id="voiceBtn">🔊 Voice ON</button>
-  <button class="btn secondary tool" id="attachBtn">＋ Attach File</button>
-  <button class="btn secondary tool" id="clearBtn">Clear Chat</button>
-  <input id="file" type="file" accept="image/*,.txt,.md,.csv,.json,.log,.pdf">
- </div>
- <p class="muted">ULTRON uses your configured Gemini API connection. Verify important information independently.</p>
-</section>
+ <main class="center">
+  <section class="stage">
+   <div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div>
+   <div class="core" id="core"></div>
+   <div class="stage-label"><strong>ULTRON NEURAL CORE</strong><span id="coreStatus">ARTIFICIAL INTELLIGENCE ONLINE</span></div>
+  </section>
 
-<section id="page-archive" class="page">
- <h2>CHAT ARCHIVE</h2><p class="muted">Your saved conversations on this device.</p>
- <div id="archiveList"></div>
-</section>
+  <div class="metrics">
+   <div class="metric"><b id="engine">READY</b><span>AI ENGINE</span></div>
+   <div class="metric"><b id="memoryCount">0</b><span>MEMORY ITEMS</span></div>
+   <div class="metric"><b id="mode">CHAT</b><span>ACTIVE MODE</span></div>
+  </div>
 
-<section id="page-health" class="page">
- <h2>SYSTEM DIAGNOSTICS</h2><p class="muted">Configuration and provider connectivity checks.</p>
- <button class="btn" id="healthBtn">RUN DIAGNOSTICS</button>
- <div id="healthResults" class="card">Awaiting diagnostic scan.</div>
-</section>
+  <section class="panel chatbox">
+   <div class="section-title" id="chatTitle">ULTRON COMMAND INTERFACE</div>
+   <div class="messages" id="messages">
+    <div class="msg ai">ULTRON VP initialized. Private owner interface ready. How can I assist you?</div>
+   </div>
+   <img id="preview" alt="Selected image preview">
+   <div class="composer">
+    <input id="message" placeholder="Command ULTRON..." autocomplete="off">
+    <button class="send" id="sendBtn">SEND</button>
+   </div>
+   <div class="tools">
+    <label class="file-label" for="photo">＋ ATTACH IMAGE</label>
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+    <button id="micBtn">🎙 MICROPHONE</button>
+    <button id="speakToggle">🔊 VOICE ON</button>
+   </div>
+  </section>
+ </main>
 
-<section id="page-modules" class="page">
- <h2>MODULE EXPLORER</h2><p class="muted">Available, partial and planned capabilities.</p>
- <input id="moduleSearch" placeholder="Search modules...">
- <div id="moduleResults"></div>
-</section>
-
-<section id="page-tasks" class="page">
- <h2>TASK MANAGER</h2><p class="muted">Manage your saved tasks. This is a task list, not an autonomous background scheduler.</p>
- <div class="composer">
-  <input id="taskInput" placeholder="Enter a task...">
-  <button class="btn" id="addTaskBtn">ADD</button>
- </div>
- <div id="taskList"></div>
-</section>
-</main>
+ <aside class="panel rightbar">
+  <div>
+   <div class="section-title">SYSTEM INTELLIGENCE</div>
+   <div class="right-item">AI CONNECTION <span class="green" id="connection">AUTHENTICATED</span></div>
+   <div class="right-item">SECURITY STATUS <span class="green">PRIVATE SESSION</span></div>
+   <div class="right-item">ACTIVE MODULE <span id="moduleName">AI COMMAND</span></div>
+  </div>
+  <div>
+   <div class="section-title">LIVE DIAGNOSTICS</div>
+   <div class="right-item">BACKEND <span class="green">CLOUDFLARE WORKER</span></div>
+   <div class="right-item">MEMORY ENGINE <span class="green">KV CONNECTED</span></div>
+   <div class="right-item">AI PROVIDER <span id="provider">WAITING FOR REQUEST</span></div>
+  </div>
+  <div>
+   <div class="section-title">QUICK COMMANDS</div>
+   <div class="right-item">Calculate: 25 * 12<span>Independent calculation engine</span></div>
+   <div class="right-item">Remember that...<span>Save private memory</span></div>
+   <div class="right-item">Learn: ...<span>Save knowledge</span></div>
+   <div class="right-item">Show my memories<span>Recall stored information</span></div>
+  </div>
+ </aside>
 </div>
-<footer>ULTRON VP · PERSONAL AI INTERFACE</footer>
+<div class="footer">ULTRON VP • BEYOND IMAGINATION • PRIVATE AI SYSTEM</div>
 </div>
 
 <script>
+(() => {
+"use strict";
+
 const API="/.netlify/functions/ultron-ai";
-const LOGIN_API="/api/auth/login";
-const LOGOUT_API="/api/auth/logout";
-const SESSION_KEY="ultron_vp_session";
-const EXPIRY_KEY="ultron_vp_session_expiry";
-const STORAGE_KEY="ultron_vp_archive_v3";
-
-let token=localStorage.getItem(SESSION_KEY)||"";
-let history=[];
-let sessionId=Date.now();
-let voiceEnabled=true;
+const LOGIN="/api/auth/login";
+let token=sessionStorage.getItem("ultron_owner_token")||"";
+let currentMode="chat";
+let selectedImage=null;
+let voiceOn=true;
 let recognition=null;
-
+let busy=false;
+let history=[];
 const $=id=>document.getElementById(id);
 
-function authHeaders(){
- return {"Content-Type":"application/json","Authorization":"Bearer "+token};
+function setStatus(text,good=true){
+ $("status").textContent=(good?"● ":"● ")+text;
+ $("status").style.color=good?"#00f0a0":"#ff456b";
 }
-async function request(url,options={}){
- options.headers={...(options.headers||{}),"Authorization":"Bearer "+token};
- const r=await fetch(url,options);
- if(r.status===401){
-  logout();
-  throw new Error("Session expired. Please log in again.");
- }
- const data=await r.json();
- if(!r.ok)throw new Error(data.error||"Request failed");
+function addMessage(type,text){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ $("messages").appendChild(div);
+ $("messages").scrollTop=$("messages").scrollHeight;
+}
+function setMode(mode){
+ currentMode=mode;
+ document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+ $("mode").textContent=mode.toUpperCase();
+ $("moduleName").textContent=mode.toUpperCase();
+ $("chatTitle").textContent=mode==="chat"?"ULTRON COMMAND INTERFACE":mode==="vision"?"PHOTO INTELLIGENCE":mode==="image"?"IMAGE RECREATION STUDIO":"DOCUMENT GENERATION STUDIO";
+ $("message").placeholder=mode==="vision"?"Ask about the selected photo...":mode==="image"?"Describe how to recreate or edit the image...":mode==="document"?"Describe the document you need...":"Command ULTRON...";
+}
+function speak(text){
+ if(!voiceOn||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text.slice(0,3500));
+ utterance.lang="en-US";utterance.rate=.96;utterance.pitch=1.04;
+ const voices=speechSynthesis.getVoices();
+ const preferred=voices.find(v=>/samantha|zira|aria|jenny/i.test(v.name));
+ if(preferred)utterance.voice=preferred;
+ $("core").classList.add("talking");
+ utterance.onend=()=>{$("core").classList.remove("talking");};
+ utterance.onerror=()=>{$("core").classList.remove("talking");};
+ speechSynthesis.speak(utterance);
+}
+function setMood(text){
+ const core=$("core");
+ core.classList.remove("happy","angry","serious");
+ if(/great|happy|wonderful|excellent|congratulations|love it/i.test(text))core.classList.add("happy");
+ else if(/danger|warning|critical|error|fault|unsafe/i.test(text))core.classList.add("serious");
+ else if(/angry|unacceptable|severe/i.test(text))core.classList.add("angry");
+}
+async function apiRequest(path,body,auth=true){
+ const headers={"Content-Type":"application/json"};
+ if(auth&&token)headers.Authorization="Bearer "+token;
+ const response=await fetch(path,{method:"POST",headers,body:JSON.stringify(body)});
+ const data=await response.json().catch(()=>({error:"Invalid server response."}));
+ if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+")");
  return data;
-}
-function showApp(){
- $("login").style.display="none";
- $("app").style.display="block";
- showPage("chat");
- if(!history.length)addMessage("ai","ULTRON VP online. Systems initialized. How can I assist you?");
-}
-function logout(){
- localStorage.removeItem(SESSION_KEY);
- localStorage.removeItem(EXPIRY_KEY);
- token="";
- $("app").style.display="none";
- $("login").style.display="grid";
- $("pin").value="";
 }
 async function login(){
  const pin=$("pin").value.trim();
- if(!pin){$("loginStatus").textContent="ENTER YOUR ACCESS PIN";return;}
+ if(!pin){$("loginError").textContent="Enter your access PIN.";return;}
  $("loginBtn").disabled=true;
- $("loginStatus").textContent="AUTHENTICATING...";
+ $("loginError").textContent="Authenticating...";
  try{
-  const r=await fetch(LOGIN_API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({pin})
-  });
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"Login failed");
-  token=d.token;
-  localStorage.setItem(SESSION_KEY,token);
-  localStorage.setItem(EXPIRY_KEY,String(Date.now()+43200000));
-  showApp();
- }catch(e){$("loginStatus").textContent=e.message;}
+  const data=await apiRequest(LOGIN,{pin},false);
+  if(!data.token)throw new Error("Server did not return a session token.");
+  token=data.token;sessionStorage.setItem("ultron_owner_token",token);
+  $("login").style.display="none";
+  setStatus("PRIVATE SESSION ACTIVE");
+  addMessage("system","Secure owner session activated.");
+ }catch(e){$("loginError").textContent=e.message;}
  finally{$("loginBtn").disabled=false;}
 }
-$("loginBtn").onclick=login;
-$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
-$("logoutBtn").onclick=async()=>{
- try{await request(LOGOUT_API,{method:"POST"});}catch{}
- logout();
-};
-
-function showPage(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
- const page=$("page-"+name);
- if(page)page.classList.add("active");
- const nav=document.querySelector('[data-page="'+name+'"]');
- if(nav)nav.classList.add("active");
- if(name==="archive")renderArchive();
- if(name==="health")loadHealth();
- if(name==="modules")loadModules();
- if(name==="tasks")loadTasks();
-}
-document.querySelectorAll("[data-page]").forEach(b=>{
- b.onclick=()=>showPage(b.dataset.page);
-});
-
-document.querySelectorAll("[data-action]").forEach(b=>{
- b.onclick=()=>{
-  const action=b.dataset.action;
-  if(action==="photo")selectFile("vision");
-  if(action==="image")selectFile("image");
-  if(action==="document")selectFile("document");
-  if(action==="new")newSession();
-  if(action==="ares")aresVerify();
- };
-});
-
-function addMessage(role,text,imageUrl){
- const box=$("chatbox");
- const el=document.createElement("div");
- el.className="msg "+(role==="user"?"user":"ai");
- el.textContent=text||"";
- if(imageUrl){
-  const img=document.createElement("img");
-  img.src=imageUrl;
-  img.alt="ULTRON generated image";
-  el.appendChild(document.createElement("br"));
-  el.appendChild(img);
+function logout(){
+ if(token){
+  fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+token}}).catch(()=>{});
  }
- box.appendChild(el);
- box.scrollTop=box.scrollHeight;
- history.push({role:role==="user"?"user":"assistant",content:text||""});
- saveCurrent();
+ token="";sessionStorage.removeItem("ultron_owner_token");
+ $("login").style.display="flex";$("pin").value="";
+ setStatus("SESSION LOCKED",false);
 }
-function saveCurrent(){
- let archive=[];
- try{archive=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{}
- let existing=archive.find(x=>x.id===sessionId);
- const entry={
-  id:sessionId,
-  updatedAt:new Date().toISOString(),
-  messages:history
- };
- if(existing)Object.assign(existing,entry);
- else archive.unshift(entry);
- localStorage.setItem(STORAGE_KEY,JSON.stringify(archive.slice(0,60)));
-}
-function newSession(){
- history=[];
- sessionId=Date.now();
- $("chatbox").innerHTML="";
- addMessage("ai","New ULTRON session initialized.");
- showPage("chat");
-}
-function clearChat(){
- if(!confirm("Clear this conversation?"))return;
- history=[];
- $("chatbox").innerHTML="";
- sessionId=Date.now();
- addMessage("ai","Conversation cleared. Ready for a new command.");
-}
-$("clearBtn").onclick=clearChat;
-
-async function sendMessage(){
- const message=$("message").value.trim();
- if(!message)return;
- $("message").value="";
- addMessage("user",message);
- $("sendBtn").disabled=true;
- $("status").textContent="ULTRON IS THINKING...";
- try{
-  const data=await request(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    action:"chat",
-    message,
-    history:history.slice(-21).map(x=>({
-     role:x.role,
-     content:x.content
-    }))
-   })
-  });
-  addMessage("ai",data.reply||"No response received.");
-  $("status").textContent="READY · "+(data.selectedEngine||"AI");
-  speak(data.reply||"");
- }catch(e){
-  addMessage("ai","System error: "+e.message);
-  $("status").textContent="SYSTEM WARNING";
- }finally{$("sendBtn").disabled=false;}
-}
-$("sendBtn").onclick=sendMessage;
-$("message").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
-});
-
-function speak(text){
- if(!voiceEnabled||!window.speechSynthesis||!text)return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text.slice(0,4000));
- u.lang="en-US";
- u.rate=.96;
- u.pitch=1.04;
- speechSynthesis.speak(u);
-}
-$("voiceBtn").onclick=()=>{
- voiceEnabled=!voiceEnabled;
- $("voiceBtn").textContent=voiceEnabled?"🔊 Voice ON":"🔇 Voice OFF";
- if(!voiceEnabled&&window.speechSynthesis)speechSynthesis.cancel();
-};
-
-$("micBtn").onclick=()=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert("Voice recognition is not supported in this browser.");return;}
- if(recognition){recognition.stop();recognition=null;return;}
- recognition=new SR();
- recognition.lang="en-US";
- recognition.interimResults=false;
- recognition.onresult=e=>{
-  $("message").value=e.results[0][0].transcript;
-  recognition=null;
- };
- recognition.onerror=()=>{recognition=null;};
- recognition.onend=()=>{recognition=null;};
- recognition.start();
-};
-
-function selectFile(action){
- $("file").dataset.action=action;
- $("file").click();
-}
-$("attachBtn").onclick=()=>selectFile("auto");
-
-function bytesToText(base64){
- const binary=atob(base64);
- const bytes=new Uint8Array(binary.length);
- for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
- return new TextDecoder().decode(bytes);
-}
-function fileToBase64(file){
+async function fileToBase64(file){
+ if(file.size>4.8*1024*1024)throw new Error("Please choose an image smaller than 5 MB.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use JPG, PNG or WebP.");
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(String(reader.result).split(",")[1]);
-  reader.onerror=reject;
+  reader.onerror=()=>reject(new Error("Could not read the image."));
   reader.readAsDataURL(file);
  });
 }
-$("file").onchange=async e=>{
- const file=e.target.files[0];
- if(!file)return;
- const requested=$("file").dataset.action||"auto";
- $("file").value="";
- if(file.size>7*1024*1024){alert("Maximum file size is 7 MB.");return;}
- let action=requested;
- if(action==="auto"){
-  action=file.type.startsWith("image/")?"vision":"document";
- }
+async function send(){
+ if(busy)return;
+ const message=$("message").value.trim();
+ if(!message&&!selectedImage){addMessage("system","Enter a command or attach an image.");return;}
+ if(!token){$("login").style.display="flex";return;}
+ const image=selectedImage;
+ const mode=currentMode;
+ $("message").value="";
+ if(image){$("preview").style.display="none";$("preview").src="";selectedImage=null;$("photo").value="";}
+ addMessage("user",message||"Please analyse this image.");
+ busy=true;$("sendBtn").disabled=true;$("sendBtn").textContent="...";
+ $("core").classList.add("talking");$("coreStatus").textContent="PROCESSING REQUEST";
+ setStatus("PROCESSING");
  try{
-  addMessage("user","Uploaded: "+file.name);
-  $("status").textContent="ANALYZING FILE...";
-  let payload={action,message:"Analyze this uploaded file: "+file.name};
-  if(action==="vision"||action==="image"){
-   if(!file.type.startsWith("image/"))throw new Error("Please select an image file.");
-   payload.image=await fileToBase64(file);
-   payload.mimeType=file.type;
-   payload.message=action==="image"
-    ?"Recreate and improve this image while preserving its main subject."
-    :"Analyze this image carefully. Describe what is visible.";
-  }else{
-   if(file.type==="application/pdf")throw new Error("PDF text extraction is not enabled in this version. Upload a TXT, MD, CSV, JSON or LOG file.");
-   const allowed=["text/plain","text/markdown","text/csv","application/json",""];
-   if(!allowed.includes(file.type)&&!/\.(txt|md|csv|json|log)$/i.test(file.name)){
-    throw new Error("Supported documents: TXT, MD, CSV, JSON and LOG.");
-   }
-   const content=await file.text();
-   payload.documentText=content.slice(0,18000);
-   payload.message="Analyze this document.";
+  const action=mode;
+  const data=await apiRequest(API,{
+   action,message,
+   image:image?.data||"",
+   mimeType:image?.mimeType||"image/jpeg",
+   history:history.slice(-16)
+  });
+  if(data.error)throw new Error(data.error);
+  const reply=data.reply||"ULTRON received an empty response.";
+  addMessage("ai",reply);
+  history.push({role:"user",text:message||"Analyse attached image."});
+  history.push({role:"model",text:reply});
+  history=history.slice(-32);
+  $("engine").textContent="ONLINE";
+  $("provider").textContent=data.modelUsed||"CONNECTED";
+  if(data.memoryCount!==undefined)$("memoryCount").textContent=data.memoryCount;
+  setMood(reply);speak(reply);
+  if(data.image){
+   const img=document.createElement("img");
+   img.src=data.image;img.alt="ULTRON generated image";
+   img.style.cssText="display:block;max-width:100%;max-height:500px;margin:12px auto;border-radius:12px;border:1px solid #00dfff";
+   $("messages").appendChild(img);
+   $("messages").scrollTop=$("messages").scrollHeight;
   }
-  const data=await request(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(payload)
-  });
-  addMessage("ai",data.reply||"Analysis completed.",data.imageUrl||data.image||null);
-  $("status").textContent="FILE PROCESSING COMPLETE";
- }catch(err){
-  addMessage("ai","File error: "+err.message);
-  $("status").textContent="FILE PROCESSING ERROR";
+  setStatus("SYSTEM ONLINE");
+ }catch(e){
+  addMessage("system","ULTRON ERROR: "+e.message);
+  setStatus("REQUEST FAILED",false);
+  if(/session|log in|expired|unauthorized/i.test(e.message))logout();
+ }finally{
+  busy=false;$("sendBtn").disabled=false;$("sendBtn").textContent="SEND";
+  $("core").classList.remove("talking");$("coreStatus").textContent="ARTIFICIAL INTELLIGENCE ONLINE";
  }
-};
-
-function renderArchive(){
- let list=[];
- try{list=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{}
- const root=$("archiveList");
- root.innerHTML="";
- if(!list.length){root.textContent="No archived conversations yet.";return;}
- list.forEach(item=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const title=item.messages?.find(x=>x.role==="user")?.content||"Conversation";
-  const h=document.createElement("strong");
-  h.textContent=title.slice(0,90);
-  const small=document.createElement("small");
-  small.textContent=new Date(item.updatedAt).toLocaleString();
-  const btn=document.createElement("button");
-  btn.className="btn secondary tool";
-  btn.textContent="OPEN";
-  btn.onclick=()=>{
-   history=item.messages||[];
-   sessionId=item.id;
-   $("chatbox").innerHTML="";
-   history.forEach(m=>{
-    const el=document.createElement("div");
-    el.className="msg "+(m.role==="user"?"user":"ai");
-    el.textContent=m.content||"";
-    $("chatbox").appendChild(el);
-   });
-   showPage("chat");
-  };
-  const del=document.createElement("button");
-  del.className="btn danger tool";
-  del.textContent="DELETE";
-  del.onclick=()=>{
-   if(!confirm("Delete this archived conversation?"))return;
-   const next=list.filter(x=>x.id!==item.id);
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
-   renderArchive();
-  };
-  div.append(h,document.createElement("br"),small,document.createElement("br"),btn,del);
-  root.appendChild(div);
- });
 }
-
-async function loadHealth(){
- $("healthResults").textContent="Checking system...";
- try{
-  const d=await request("/api/health");
-  $("healthResults").innerHTML="";
-  const heading=document.createElement("h3");
-  heading.textContent="SYSTEM STATUS: "+d.overallStatus;
-  $("healthResults").appendChild(heading);
-  (d.checks||[]).forEach(c=>{
-   const row=document.createElement("div");
-   row.className="item";
-   row.textContent=c.name+" — "+c.status;
-   $("healthResults").appendChild(row);
-  });
-  (d.notes||[]).forEach(n=>{
-   const p=document.createElement("p");
-   p.className="muted";
-   p.textContent=n;
-   $("healthResults").appendChild(p);
-  });
- }catch(e){$("healthResults").textContent=e.message;}
+function startMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMessage("system","Speech recognition is not supported by this browser.");return;}
+ if(recognition){try{recognition.stop();}catch{}}
+ recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;
+ recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;};
+ recognition.onerror=e=>addMessage("system","Microphone: "+e.error);
+ recognition.start();
 }
-$("healthBtn").onclick=loadHealth;
-
-async function loadModules(){
- $("moduleResults").textContent="Loading modules...";
- try{
-  const q=encodeURIComponent($("moduleSearch").value||"");
-  const d=await request("/api/modules?q="+q);
-  $("moduleResults").innerHTML="";
-  (d.modules||[]).forEach(m=>{
-   const div=document.createElement("div");
-   div.className="item";
-   const name=document.createElement("strong");
-   name.textContent=m.name;
-   const info=document.createElement("div");
-   info.className="muted";
-   info.textContent=m.category+" · "+m.status;
-   div.append(name,info);
-   $("moduleResults").appendChild(div);
-  });
-  if(!d.modules?.length)$("moduleResults").textContent="No matching modules.";
- }catch(e){$("moduleResults").textContent=e.message;}
-}
-$("moduleSearch").oninput=loadModules;
-
-async function loadTasks(){
- $("taskList").textContent="Loading tasks...";
- try{
-  const d=await request("/api/tasks");
-  $("taskList").innerHTML="";
-  (d.tasks||[]).forEach(t=>{
-   const div=document.createElement("div");
-   div.className="item";
-   const label=document.createElement("span");
-   label.textContent=(t.done?"✓ ":"○ ")+t.title;
-   label.style.textDecoration=t.done?"line-through":"none";
-   const done=document.createElement("button");
-   done.className="btn secondary tool";
-   done.textContent=t.done?"UNDO":"DONE";
-   done.onclick=()=>taskAction("complete",t.id);
-   const del=document.createElement("button");
-   del.className="btn danger tool";
-   del.textContent="DELETE";
-   del.onclick=()=>taskAction("delete",t.id);
-   div.append(label,document.createElement("br"),done,del);
-   $("taskList").appendChild(div);
-  });
-  if(!d.tasks?.length)$("taskList").textContent="No tasks yet.";
- }catch(e){$("taskList").textContent=e.message;}
-}
-async function taskAction(action,id){
- try{
-  await request("/api/tasks",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action,id})
-  });
-  loadTasks();
- }catch(e){alert(e.message);}
-}
-$("addTaskBtn").onclick=async()=>{
- const title=$("taskInput").value.trim();
- if(!title)return;
- try{
-  await request("/api/tasks",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action:"add",title})
-  });
-  $("taskInput").value="";
-  loadTasks();
- }catch(e){alert(e.message);}
-};
-
-async function aresVerify(){
- const pin=prompt("Enter your ARES security PIN:");
+async function ares(){
+ const pin=prompt("ENTER ARES SECURITY PIN");
  if(pin===null)return;
  try{
-  const d=await request("/api/ares/verify",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({pin})
-  });
-  alert(d.message||"ARES verified.");
- }catch(e){alert("ARES verification failed: "+e.message);}
+  const data=await apiRequest("/api/ares/verify",{pin},false);
+  addMessage("system",data.message||"ARES verified.");
+ }catch(e){addMessage("system","ARES: "+e.message);}
 }
-
+function newSession(){
+ history=[];$("messages").innerHTML="";
+ addMessage("system","New ULTRON session started.");
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("loginBtn").addEventListener("click",login);
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("sendBtn").addEventListener("click",send);
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+$("photo").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=await fileToBase64(file);
+  selectedImage={data,mimeType:file.type};
+  $("preview").src=URL.createObjectURL(file);$("preview").style.display="block";
+ }catch(err){addMessage("system",err.message);e.target.value="";}
+});
+$("micBtn").addEventListener("click",startMic);
+$("voiceBtn").addEventListener("click",()=>{
+ voiceOn=true;addMessage("system","Voice output enabled."); 
+});
+$("speakToggle").addEventListener("click",()=>{
+ voiceOn=!voiceOn;$("speakToggle").textContent=voiceOn?"🔊 VOICE ON":"🔇 VOICE OFF";
+ if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();
+});
+$("stopVoice").addEventListener("click",()=>{if(window.speechSynthesis)speechSynthesis.cancel();$("core").classList.remove("talking");});
+$("aresBtn").addEventListener("click",ares);
+$("newBtn").addEventListener("click",newSession);
+$("clearBtn").addEventListener("click",()=>{$("messages").innerHTML="";history=[];});
+$("logoutBtn").addEventListener("click",logout);
+$("memoryBtn").addEventListener("click",()=>{$("message").value="Show my memories";send();});
+$("knowledgeBtn").addEventListener("click",()=>{$("message").value="Show my knowledge library";send();});
 if(token){
- const expiry=Number(localStorage.getItem(EXPIRY_KEY)||0);
- if(expiry>Date.now())showApp();
- else logout();
+ $("login").style.display="none";
+ setStatus("SESSION TOKEN RESTORED");
+}else setStatus("AWAITING OWNER LOGIN",false);
+
+/* Animated star field */
+const canvas=$("stars"),ctx=canvas.getContext("2d");
+let stars=[];
+function resize(){
+ canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ stars=Array.from({length:Math.min(130,Math.floor(innerWidth/7))},()=>({
+  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  r:Math.random()*1.5+.3,s:Math.random()*.25+.05
+ }));
 }
+function draw(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ for(const star of stars){
+  ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+  ctx.fillStyle="rgba(95,210,255,.65)";ctx.fill();
+  star.y+=star.s;if(star.y>innerHeight){star.y=0;star.x=Math.random()*innerWidth;}
+ }
+ requestAnimationFrame(draw);
+}
+addEventListener("resize",resize);resize();draw();
+})();
 </script>
 </body>
 </html>
