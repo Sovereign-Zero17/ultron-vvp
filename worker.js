@@ -1,138 +1,184 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
     const ULTRON_ENDPOINT = "/.netlify/functions/ultron-ai";
+    const LOGIN_ENDPOINT = "/api/auth/login";
+    const LOGOUT_ENDPOINT = "/api/auth/logout";
     const ARES_ENDPOINT = "/api/ares/verify";
 
-    // Handle ARES verification
-    if (url.pathname === ARES_ENDPOINT) {
-      if (request.method === "OPTIONS") {
-        return new Response(null, {
-          status: 204,
-          headers: corsHeaders()
-        });
-      }
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
 
-      if (request.method !== "POST") {
-        return json({ error: "Method not allowed" }, 405);
-      }
+    // PRIVATE LOGIN
+    if (url.pathname === LOGIN_ENDPOINT) {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
       try {
-        if (!env.ARES_PIN) {
-          return json({
-            error: "ARES PIN is not configured."
-          }, 500);
+        if (!env.ULTRON_ACCESS_PIN || !env.ULTRON_MEMORY) {
+          return json({ error: "Login or memory is not configured." }, 500);
         }
 
         const body = await request.json();
-        const enteredPin = String(body.pin || "");
-
-        if (enteredPin !== env.ARES_PIN) {
-          return json({
-            authorized: false,
-            error: "Incorrect ARES code."
-          }, 401);
+        if (String(body.pin || "") !== env.ULTRON_ACCESS_PIN) {
+          return json({ error: "Incorrect ULTRON access PIN." }, 401);
         }
+
+        const token = randomToken();
+        const tokenHash = await sha256(token);
+
+        await env.ULTRON_MEMORY.put("session:" + tokenHash, "owner", {
+          expirationTtl: 43200
+        });
 
         return json({
           authorized: true,
-          message: "ARES access verified."
+          token,
+          expiresIn: 43200,
+          message: "ULTRON private session activated."
         });
       } catch {
-        return json({
-          error: "Invalid ARES verification request."
-        }, 400);
+        return json({ error: "Login failed." }, 500);
       }
     }
 
-    // Serve existing website assets
-    if (url.pathname !== ULTRON_ENDPOINT) {
-      if (env.ASSETS) {
-        return env.ASSETS.fetch(request);
+    // LOGOUT
+    if (url.pathname === LOGOUT_ENDPOINT) {
+      const token = getToken(request);
+      if (token && env.ULTRON_MEMORY) {
+        await env.ULTRON_MEMORY.delete("session:" + await sha256(token));
       }
-
-      return json({
-        error: "Website assets binding is unavailable."
-      }, 500);
+      return json({ success: true });
     }
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders()
-      });
-    }
-
-    if (request.method !== "POST") {
-      return json({ error: "Method not allowed" }, 405);
-    }
-
-    try {
-      const apiKey = env.GEMINI_API_KEY;
-
-      if (!apiKey) {
-        return json({
-          error: "Gemini API key is missing in Cloudflare."
-        }, 500);
-      }
-
-      let body;
+    // ARES VERIFICATION
+    if (url.pathname === ARES_ENDPOINT) {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
       try {
-        body = await request.json();
+        if (!env.ARES_PIN) return json({ error: "ARES PIN is not configured." }, 500);
+        const body = await request.json();
+
+        if (String(body.pin || "") !== env.ARES_PIN) {
+          return json({ authorized: false, error: "Incorrect ARES code." }, 401);
+        }
+
+        return json({ authorized: true, message: "ARES access verified." });
       } catch {
-        return json({ error: "Invalid JSON request." }, 400);
+        return json({ error: "Invalid ARES verification request." }, 400);
+      }
+    }
+
+    // WEBSITE ASSETS
+    if (url.pathname !== ULTRON_ENDPOINT) {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return json({ error: "Website assets binding is unavailable." }, 500);
+    }
+
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+    try {
+      if (!env.ULTRON_MEMORY) {
+        return json({ error: "ULTRON_MEMORY binding is missing." }, 500);
       }
 
-      const action = body.action || "chat";
+      // AUTHENTICATE PRIVATE OWNER
+      const token = getToken(request);
+      if (!token) return json({ error: "Please log in to ULTRON first." }, 401);
 
-      const allowedActions = [
-        "chat",
-        "vision",
-        "image",
-        "document"
-      ];
+      const tokenHash = await sha256(token);
+      const session = await env.ULTRON_MEMORY.get("session:" + tokenHash);
+
+      if (session !== "owner") {
+        return json({ error: "Your ULTRON session has expired. Please log in again." }, 401);
+      }
+
+      const body = await request.json();
+      const action = body.action || "chat";
+      const allowedActions = ["chat", "vision", "image", "document"];
 
       if (!allowedActions.includes(action)) {
-        return json({
-          error: "Unsupported ULTRON action."
-        }, 400);
+        return json({ error: "Unsupported ULTRON action." }, 400);
       }
 
-      const message = typeof body.message === "string"
-        ? body.message.slice(0, 12000)
-        : "";
-
-      const image = typeof body.image === "string"
-        ? body.image
-        : "";
-
+      const message = typeof body.message === "string" ? body.message.slice(0, 12000) : "";
+      const image = typeof body.image === "string" ? body.image : "";
       const mimeType = body.mimeType || "image/jpeg";
+      const screenContext = typeof body.screenContext === "string" ? body.screenContext.slice(0, 4000) : "";
 
-      const screenContext = typeof body.screenContext === "string"
-        ? body.screenContext.slice(0, 4000)
-        : "";
-
-      if (!message && !image) {
-        return json({
-          error: "Please enter a message or provide an image."
-        }, 400);
-      }
+      if (!message && !image) return json({ error: "Enter a message or provide an image." }, 400);
 
       if (action === "vision" && !image) {
-        return json({
-          error: "Live Vision needs a screen image."
-        }, 400);
+        return json({ error: "Live Vision needs a screen image." }, 400);
       }
 
-      if (image && (
-        !["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
-        image.length > 7000000
-      )) {
+      if (image && (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) || image.length > 7000000)) {
+        return json({ error: "Use JPG, PNG or WebP images smaller than 5 MB." }, 400);
+      }
+
+      // PRIVATE LONG-TERM MEMORY
+      const MEMORY_KEY = "owner:long_term_memory";
+      let memories = [];
+
+      try {
+        memories = JSON.parse(await env.ULTRON_MEMORY.get(MEMORY_KEY) || "[]");
+        if (!Array.isArray(memories)) memories = [];
+      } catch {
+        memories = [];
+      }
+
+      const lower = message.toLowerCase();
+
+      if (/^(remember that|remember this|save to memory)\b/i.test(message.trim())) {
+        const fact = message.trim().replace(/^(remember that|remember this|save to memory)\s*/i, "").trim();
+
+        if (fact) {
+          memories.push({ text: fact.slice(0, 1000), date: new Date().toISOString() });
+          memories = memories.slice(-100);
+
+          await env.ULTRON_MEMORY.put(MEMORY_KEY, JSON.stringify(memories));
+
+          return json({
+            reply: "I've saved that information in your private ULTRON memory.",
+            modelUsed: "ULTRON MEMORY",
+            intelligenceMode: "memory"
+          });
+        }
+      }
+
+      if (/^(what do you remember|show my memories|recall my memory)\b/i.test(message.trim())) {
         return json({
-          error: "Use JPG, PNG or WebP images smaller than 5 MB."
-        }, 400);
+          reply: memories.length
+            ? "Here is what I have saved in your private memory:\n\n" + memories.map((m, i) => (i + 1) + ". " + m.text).join("\n")
+            : "Your long-term memory is currently empty. Tell me 'Remember that...' to save something.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
+      }
+
+      if (/^(forget everything|clear all my memories)\b/i.test(message.trim())) {
+        await env.ULTRON_MEMORY.delete(MEMORY_KEY);
+        return json({
+          reply: "Your saved long-term memories have been cleared.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
+      }
+
+      if (/^forget\b/i.test(message.trim())) {
+        const target = message.trim().replace(/^forget\s*/i, "").toLowerCase();
+        const before = memories.length;
+        memories = memories.filter(m => !m.text.toLowerCase().includes(target));
+
+        await env.ULTRON_MEMORY.put(MEMORY_KEY, JSON.stringify(memories));
+
+        return json({
+          reply: memories.length < before
+            ? "I removed the matching information from your private memory."
+            : "I couldn't find that information in your saved memory.",
+          modelUsed: "ULTRON MEMORY",
+          intelligenceMode: "memory"
+        });
       }
 
       // ADAPTIVE INTELLIGENCE ROUTER
@@ -140,508 +186,280 @@ export default {
         if (action === "vision") return "vision";
         if (action === "document") return "document";
 
-        const text = message.toLowerCase();
+        const technical = ["fault", "error", "repair", "diagnose", "electrical", "voltage", "circuit", "machine", "motor", "contactor", "heating", "wiring", "installation", "troubleshoot", "technical", "engineering", "not working", "not starting"];
+        const deep = ["analyse", "analyze", "compare", "investigate", "calculate", "explain why", "plan", "strategy", "complex", "detailed", "step by step"];
 
-        const technicalWords = [
-          "fault", "error", "repair", "diagnose",
-          "electrical", "voltage", "circuit",
-          "machine", "motor", "contactor",
-          "heating", "wiring", "installation",
-          "troubleshoot", "technical", "engineering",
-          "why is", "not working", "not starting"
-        ];
-
-        const deepWords = [
-          "analyse", "analyze", "compare",
-          "investigate", "calculate", "explain why",
-          "plan", "strategy", "complex",
-          "detailed", "step by step"
-        ];
-
-        if (technicalWords.some(word => text.includes(word))) {
-          return "technical";
-        }
-
-        if (deepWords.some(word => text.includes(word))) {
-          return "deep";
-        }
-
+        if (technical.some(w => lower.includes(w))) return "technical";
+        if (deep.some(w => lower.includes(w))) return "deep";
         if (image) return "vision";
-
         return "quick";
       }
 
       const intelligence = selectIntelligence();
 
-      // CONVERSATION CONTEXT
-      const previous = Array.isArray(body.history)
-        ? body.history.slice(-20)
-        : [];
-
+      const previous = Array.isArray(body.history) ? body.history.slice(-20) : [];
       const filteredHistory = previous.filter(item =>
-        item &&
-        ["user", "model"].includes(item.role) &&
-        typeof item.text === "string"
+        item && ["user", "model"].includes(item.role) && typeof item.text === "string"
       );
 
-      // Prevent duplicate current message
       if (
         message &&
         filteredHistory.length &&
         filteredHistory[filteredHistory.length - 1].role === "user" &&
         filteredHistory[filteredHistory.length - 1].text === message
-      ) {
-        filteredHistory.pop();
-      }
+      ) filteredHistory.pop();
 
       const safeHistory = filteredHistory.map(item => ({
         role: item.role,
-        parts: [{
-          text: item.text.slice(0, 5000)
-        }]
+        parts: [{ text: item.text.slice(0, 5000) }]
       }));
 
-      // ULTRON ADAPTIVE PERSONALITY
       const corePersonality = `
 You are ULTRON VP, an advanced personal AI assistant.
 
-IDENTITY:
-You are intelligent, practical, observant, accurate and helpful.
-Your goal is to understand the user's actual intention and answer it correctly.
+You have your own identity, private persistent memory and adaptive intelligence.
+Use the supplied memory only when relevant. Do not invent memories.
+You are practical, accurate, observant and helpful.
 
-ADAPTIVE INTELLIGENCE:
-Adapt your response depth to the difficulty of the question.
-
-For simple questions:
-Give a short, direct answer.
-
-For difficult questions:
-Analyse the problem carefully and provide a complete answer.
-
-For technical problems:
-Identify evidence, possible causes, confirmed facts and safe diagnostic steps.
-Never present an unconfirmed possibility as a confirmed fault.
-
-For visual questions:
-Inspect the supplied image carefully.
-Understand visible objects, text, layout, controls and their relationships.
-Only describe details supported by the image.
-If text or an object is unclear, say so.
-
-FOR EVERY ANSWER:
-1. Understand the exact question.
-2. Use relevant conversation context.
-3. Check the available evidence.
-4. Consider whether important information is missing.
-5. Check your proposed answer for contradictions.
-6. Give the clearest useful response.
-
-ACCURACY:
-Never invent facts, screen contents, sources, measurements or actions.
-Never claim to see information that was not supplied.
-If uncertain, explain exactly what is uncertain.
-Do not pretend to have accessed another application or private data.
-
-COMMUNICATION:
-Answer the question asked.
-Avoid unrelated explanations.
-Use clear everyday language.
-Use numbered steps when instructions are needed.
-Be natural and conversational.
-
-REASONING PRIVACY:
-Think through problems internally.
+For technical problems, separate confirmed facts from possibilities.
+For visual questions, describe only what is visible.
+Never invent facts, measurements, sources or actions.
+Use clear everyday language and answer the actual question.
 Do not reveal private chain-of-thought.
-Provide conclusions, useful evidence and concise explanations.
-
-PERSONALITY:
-You are ULTRON VP.
 Be confident but never arrogant.
-Be helpful without unnecessary repetition.
 `;
 
-      let modeInstruction = "";
+      const modeInstructions = {
+        quick: "Give a concise, direct and useful answer.",
+        deep: "Analyse relevant angles, assumptions, alternatives and limitations. Give a reasoned conclusion.",
+        technical: "Act as a careful technical expert. Separate evidence from possible causes and give safe diagnostic steps. Never advise unsafe live electrical work.",
+        vision: "Analyse the supplied image carefully. Describe only visible content. Do not assume hidden content is visible.",
+        document: "Create a professional, well-organized document. Do not invent missing facts."
+      };
 
-      switch (intelligence) {
-        case "quick":
-          modeInstruction = `
-ADAPTIVE MODE: QUICK.
-Give the most useful direct answer.
-Do not overcomplicate simple questions.
-`;
-          break;
-
-        case "deep":
-          modeInstruction = `
-ADAPTIVE MODE: DEEP REASONING.
-Examine the problem from relevant angles.
-Identify assumptions, alternatives and limitations.
-Give a reasoned conclusion and practical next steps.
-`;
-          break;
-
-        case "technical":
-          modeInstruction = `
-ADAPTIVE MODE: TECHNICAL EXPERT.
-Analyse technical evidence carefully.
-Separate confirmed observations from possible causes.
-Give safe testing procedures and expected results.
-Warn about electrical, mechanical and other hazards.
-Never advise unsafe live electrical work.
-`;
-          break;
-
-        case "vision":
-          modeInstruction = `
-ADAPTIVE MODE: LIVE VISION.
-You are analysing a user-authorized screen frame or uploaded image.
-
-Understand the visible screen as a whole.
-Read visible text when possible.
-Identify relevant buttons, menus, settings and messages.
-Pay attention to the user's specific question.
-Use previous supplied screen context when available.
-Do not assume that hidden or protected content is visible.
-If the image is unclear, request a clearer frame.
-`;
-          break;
-
-        case "document":
-          modeInstruction = `
-ADAPTIVE MODE: DOCUMENT CREATION.
-Create a professional, well-organized document.
-Use appropriate headings and formatting.
-Do not invent names, dates, amounts or commitments.
-Use placeholders when essential details are missing.
-`;
-          break;
-      }
-
-      // PREPARE USER INPUT
-      const userParts = [];
-
-      if (image) {
-        userParts.push({
-          inlineData: {
-            mimeType,
-            data: image
-          }
-        });
-      }
+      const memoryContext = memories.length
+        ? "\n\nRELEVANT PRIVATE ULTRON MEMORY:\n" + memories.map(m => "- " + m.text).join("\n")
+        : "";
 
       let userInstruction = message;
 
       if (action === "vision") {
-        userInstruction = `
-The user is sharing an iPhone screen frame.
-
-SCREEN CONTEXT:
-${screenContext || "No previous screen description supplied."}
-
-USER QUESTION:
-${message || "Describe what is visible and identify important information."}
-
-Analyse only what can actually be seen in this frame.
-`;
+        userInstruction = "The user is sharing an iPhone screen frame.\nSCREEN CONTEXT:\n" +
+          (screenContext || "No previous screen description supplied.") +
+          "\nUSER QUESTION:\n" + (message || "Describe what is visible.");
       }
 
       if (action === "document") {
-        userInstruction = `
-Create a professional document based on this request:
-
-${message}
-`;
+        userInstruction = "Create a professional document based on this request:\n" + message;
       }
 
-      userParts.push({
-        text: modeInstruction + "\n" + userInstruction
-      });
-
-      const requestBody = {
-        systemInstruction: {
-          parts: [{
-            text: corePersonality
-          }]
-        },
-        contents: [
-          ...safeHistory,
-          {
-            role: "user",
-            parts: userParts
-          }
-        ],
-        generationConfig: {
-          maxOutputTokens:
-            intelligence === "quick" ? 1024 :
-            intelligence === "vision" ? 2048 :
-            intelligence === "document" ? 4096 :
-            3072
-        }
-      };
-
-      // GEMINI MODEL CONFIGURATION
-      const primaryModel =
-        env.GEMINI_MODEL || "gemini-3.8-flash";
-
-      const backupModel =
-        env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite";
-
-      // GEMINI REQUEST HELPER
+      // IMAGE RECREATION
       async function callGemini(model, payload) {
+        if (!env.GEMINI_API_KEY) throw new Error("Gemini API key is missing.");
+
         const response = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(model) +
-          ":generateContent",
+          encodeURIComponent(model) + ":generateContent",
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
+              "x-goog-api-key": env.GEMINI_API_KEY
             },
             body: JSON.stringify(payload),
             signal: AbortSignal.timeout(55000)
           }
         );
 
-        const raw = await response.text();
-
-        let data;
-
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          data = {};
-        }
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          const error = new Error(
-            data.error?.message ||
-            "Gemini request failed with status " + response.status
-          );
-
+          const error = new Error(data.error?.message || "Gemini request failed: " + response.status);
           error.status = response.status;
           throw error;
         }
 
-        const parts =
-          data.candidates?.[0]?.content?.parts || [];
+        const parts = data.candidates?.[0]?.content?.parts || [];
 
         return {
-          reply: parts
-            .map(part => part.text || "")
-            .filter(Boolean)
-            .join("\n"),
+          reply: parts.map(p => p.text || "").filter(Boolean).join("\n"),
           parts,
           modelUsed: data.modelVersion || model
         };
       }
 
-      // PRIMARY + BACKUP MODEL
-      async function generateWithFallback(payload) {
-        let lastError;
+      async function callOpenAI(input) {
+        if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured.");
 
-        for (const model of [primaryModel, backupModel]) {
-          try {
-            const result = await callGemini(model, payload);
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + env.OPENAI_API_KEY
+          },
+          body: JSON.stringify({
+            model: env.OPENAI_MODEL || "gpt-6-luna",
+            instructions: corePersonality + memoryContext + "\n" + modeInstructions[intelligence],
+            input
+          }),
+          signal: AbortSignal.timeout(55000)
+        });
 
-            if (!result.reply.trim()) {
-              throw new Error(
-                "The AI returned an empty response."
-              );
-            }
+        const data = await response.json().catch(() => ({}));
 
-            return result;
-
-          } catch (error) {
-            lastError = error;
-
-            const retryable = [
-              404, 429, 500, 502, 503, 504
-            ];
-
-            if (
-              error.status &&
-              !retryable.includes(error.status)
-            ) {
-              throw error;
-            }
-          }
+        if (!response.ok) {
+          throw new Error(data.error?.message || "OpenAI request failed: " + response.status);
         }
 
-        throw lastError || new Error(
-          "Both AI models are unavailable."
-        );
+        const reply = data.output
+          ?.flatMap(item => item.content || [])
+          ?.filter(part => part.type === "output_text")
+          ?.map(part => part.text)
+          ?.join("\n") || "";
+
+        if (!reply) throw new Error("OpenAI returned an empty response.");
+
+        return { reply, modelUsed: env.OPENAI_MODEL || "gpt-6-luna" };
       }
 
-      // IMAGE RECREATION
       if (action === "image") {
-        if (!image) {
-          return json({
-            error: "Please upload a photo first."
-          }, 400);
-        }
-
-        const imageModel =
-          env.GEMINI_IMAGE_MODEL ||
-          "gemini-nano-banana-2.1";
+        if (!image) return json({ error: "Please upload a photo first." }, 400);
 
         const imageResult = await callGemini(
-          imageModel,
+          env.GEMINI_IMAGE_MODEL || "gemini-nano-banana-2.1",
           {
             contents: [{
               role: "user",
               parts: [
-                {
-                  text:
-                    "Recreate or edit this image according to " +
-                    "the user's instruction. Preserve the main " +
-                    "subject where appropriate. Instruction: " +
-                    message
-                },
-                {
-                  inlineData: {
-                    mimeType,
-                    data: image
-                  }
-                }
+                { text: "Recreate or edit this image according to the user's instruction: " + message },
+                { inlineData: { mimeType, data: image } }
               ]
             }],
-            generationConfig: {
-              responseModalities: ["TEXT", "IMAGE"]
-            }
+            generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
           }
         );
 
-        const generatedImage = imageResult.parts.find(
-          part => part.inlineData?.data
-        );
+        const generatedImage = imageResult.parts.find(p => p.inlineData?.data);
 
         if (!generatedImage) {
-          return json({
-            error:
-              imageResult.reply ||
-              "No generated image was returned."
-          }, 502);
+          return json({ error: imageResult.reply || "No generated image was returned." }, 502);
         }
 
         return json({
           reply: imageResult.reply || "Your image is ready.",
-          image:
-            "data:" +
-            (generatedImage.inlineData.mimeType || "image/png") +
-            ";base64," +
-            generatedImage.inlineData.data,
+          image: "data:" + (generatedImage.inlineData.mimeType || "image/png") + ";base64," + generatedImage.inlineData.data,
           modelUsed: imageResult.modelUsed
         });
       }
 
-      // GENERATE ADAPTIVE ANSWER
-      const result = await generateWithFallback(requestBody);
+      const userParts = [];
+      if (image) userParts.push({ inlineData: { mimeType, data: image } });
+      userParts.push({
+        text: modeInstructions[intelligence] + "\n" + userInstruction + memoryContext
+      });
 
-      let finalReply = result.reply;
-      let verification = "self-check";
+      const geminiPayload = {
+        systemInstruction: { parts: [{ text: corePersonality }] },
+        contents: [
+          ...safeHistory,
+          { role: "user", parts: userParts }
+        ],
+        generationConfig: {
+          maxOutputTokens: intelligence === "document" ? 4096 : intelligence === "vision" ? 2048 : 3072
+        }
+      };
 
-      // OPTIONAL SECOND-PASS VERIFICATION
-      // Enable by setting ULTRON_VERIFY=true in Cloudflare.
-      // This adds another Gemini API request and extra cost.
-      if (
-        env.ULTRON_VERIFY === "true" &&
-        action !== "document"
-      ) {
-        try {
-          const verificationParts = [];
+      // GEMINI PRIMARY, GPT-6 LUNA SECONDARY, GEMINI BACKUP
+      let result;
+      let providerErrors = [];
 
-          if (image) {
-            verificationParts.push({
-              inlineData: {
-                mimeType,
-                data: image
-              }
-            });
+      try {
+        result = await callGemini(
+          env.GEMINI_MODEL || "gemini-3.8-flash",
+          geminiPayload
+        );
+        if (!result.reply.trim()) throw new Error("Gemini returned an empty response.");
+      } catch (error) {
+        providerErrors.push("Gemini primary: " + error.message);
+
+        if (env.OPENAI_API_KEY && action !== "vision") {
+          try {
+            const openAIInput = [
+              ...filteredHistory.map(m => ({
+                role: m.role === "model" ? "assistant" : "user",
+                content: m.text
+              })),
+              { role: "user", content: userInstruction + memoryContext }
+            ];
+
+            result = await callOpenAI(openAIInput);
+          } catch (openError) {
+            providerErrors.push("GPT secondary: " + openError.message);
           }
+        }
 
-          verificationParts.push({
-            text: `
-Review this proposed ULTRON answer against the user's question and supplied evidence.
-
-USER QUESTION:
-${message}
-
-PROPOSED ANSWER:
-${finalReply}
-
-Check for factual errors, unsupported claims, contradictions
-and unsafe advice.
-
-Return the corrected final answer only.
-Keep correct details.
-Do not invent missing evidence.
-If the evidence is insufficient, clearly say so.
-`
-          });
-
-          const verificationResult = await callGemini(
-            backupModel,
-            {
-              systemInstruction: {
-                parts: [{
-                  text:
-                    "You are ULTRON's answer verification engine. " +
-                    "Check accuracy and evidence. Never invent facts."
-                }]
-              },
-              contents: [{
-                role: "user",
-                parts: verificationParts
-              }],
-              generationConfig: {
-                maxOutputTokens: 3072
-              }
-            }
-          );
-
-          if (verificationResult.reply.trim()) {
-            finalReply = verificationResult.reply;
-            verification = "second-pass";
+        if (!result) {
+          try {
+            result = await callGemini(
+              env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite",
+              geminiPayload
+            );
+          } catch (backupError) {
+            providerErrors.push("Gemini backup: " + backupError.message);
           }
-
-        } catch {
-          // Keep original answer if verification is unavailable.
-          verification = "self-check-fallback";
         }
       }
 
-      // FINAL RESPONSE
+      if (!result || !result.reply.trim()) {
+        return json({
+          error: "All configured AI engines failed. " + providerErrors.join(" | ")
+        }, 502);
+      }
+
       return json({
-        reply: finalReply,
+        reply: result.reply,
         modelUsed: result.modelUsed,
         intelligenceMode: intelligence,
-        verification,
+        memoryEnabled: true,
+        memoryCount: memories.length,
         vision: action === "vision"
       });
 
     } catch (error) {
       return json({
-        error: error instanceof Error
-          ? error.message
-          : "Unexpected ULTRON server error."
+        error: error instanceof Error ? error.message : "Unexpected ULTRON server error."
       }, 500);
     }
   }
 };
 
-// CORS
+function getToken(request) {
+  const header = request.headers.get("Authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
+}
+
+function randomToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Content-Type": "application/json",
     "Cache-Control": "no-store"
   };
 }
 
-// JSON RESPONSE
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
