@@ -325,8 +325,19 @@ export default {
         if (action === "vision") return "vision";
         if (action === "document") return "document";
 
-        const technical = ["fault", "error", "repair", "diagnose", "electrical", "voltage", "circuit", "machine", "motor", "contactor", "heating", "wiring", "installation", "troubleshoot", "technical", "engineering", "not working", "not starting"];
-        const deep = ["analyse", "analyze", "compare", "investigate", "calculate", "explain why", "plan", "strategy", "complex", "detailed", "step by step"];
+        const technical = [
+          "fault", "error", "repair", "diagnose", "electrical",
+          "voltage", "circuit", "machine", "motor", "contactor",
+          "heating", "wiring", "installation", "troubleshoot",
+          "technical", "engineering", "not working", "not starting"
+        ];
+
+        const deep = [
+          "analyse", "analyze", "compare", "investigate",
+          "calculate", "explain why", "plan", "strategy",
+          "complex", "detailed", "step by step", "reason",
+          "evaluate", "design", "architecture"
+        ];
 
         if (technical.some(w => lower.includes(w))) return "technical";
         if (deep.some(w => lower.includes(w))) return "deep";
@@ -367,6 +378,10 @@ For visual questions, describe only what is visible.
 Use clear everyday language and answer the actual question.
 Do not reveal private chain-of-thought.
 Be confident but never arrogant.
+
+You are the central ULTRON intelligence system.
+You may receive requests handled by different AI engines.
+Maintain the same ULTRON identity and use the supplied conversation history.
 `;
 
       const modeInstructions = {
@@ -456,9 +471,13 @@ Be confident but never arrogant.
         };
       }
 
-      // OPENAI SECONDARY ENGINE
+      // OPENAI GPT API
       async function callOpenAI(input) {
-        if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured.");
+        if (!env.OPENAI_API_KEY) {
+          throw new Error("OpenAI API key is not configured.");
+        }
+
+        const model = env.OPENAI_MODEL || "gpt-6-luna";
 
         const response = await fetch("https://api.openai.com/v1/responses", {
           method: "POST",
@@ -467,8 +486,12 @@ Be confident but never arrogant.
             "Authorization": "Bearer " + env.OPENAI_API_KEY
           },
           body: JSON.stringify({
-            model: env.OPENAI_MODEL || "gpt-6-luna",
-            instructions: corePersonality + memoryContext + knowledgeContext + "\n" + modeInstructions[intelligence],
+            model,
+            instructions:
+              corePersonality + "\n" +
+              modeInstructions[intelligence] +
+              memoryContext +
+              knowledgeContext,
             input
           }),
           signal: AbortSignal.timeout(55000)
@@ -480,18 +503,24 @@ Be confident but never arrogant.
           throw new Error(data.error?.message || "OpenAI request failed: " + response.status);
         }
 
-        const reply = data.output
-          ?.flatMap(item => item.content || [])
-          ?.filter(part => part.type === "output_text")
-          ?.map(part => part.text)
-          ?.join("\n") || "";
+        const reply = data.output_text ||
+          data.output
+            ?.flatMap(item => item.content || [])
+            ?.filter(part => part.type === "output_text")
+            ?.map(part => part.text)
+            ?.join("\n") || "";
 
-        if (!reply) throw new Error("OpenAI returned an empty response.");
+        if (!reply.trim()) {
+          throw new Error("GPT returned an empty response.");
+        }
 
-        return { reply, modelUsed: env.OPENAI_MODEL || "gpt-6-luna" };
+        return {
+          reply,
+          modelUsed: model
+        };
       }
 
-      // IMAGE RECREATION
+      // IMAGE GENERATION - GEMINI
       if (action === "image") {
         if (!image) return json({ error: "Please upload a photo first." }, 400);
 
@@ -518,14 +547,17 @@ Be confident but never arrogant.
         return json({
           reply: imageResult.reply || "Your image is ready.",
           image: "data:" + (generatedImage.inlineData.mimeType || "image/png") + ";base64," + generatedImage.inlineData.data,
-          modelUsed: imageResult.modelUsed
+          modelUsed: imageResult.modelUsed,
+          intelligenceMode: "image-generation",
+          selectedEngine: "Gemini"
         });
       }
 
       const userParts = [];
       if (image) userParts.push({ inlineData: { mimeType, data: image } });
       userParts.push({
-        text: modeInstructions[intelligence] + "\n" + userInstruction + memoryContext + knowledgeContext
+        text: modeInstructions[intelligence] + "\n" +
+          userInstruction + memoryContext + knowledgeContext
       });
 
       const geminiPayload = {
@@ -535,60 +567,126 @@ Be confident but never arrogant.
           { role: "user", parts: userParts }
         ],
         generationConfig: {
-          maxOutputTokens: intelligence === "document" ? 4096 : intelligence === "vision" ? 2048 : 3072
+          maxOutputTokens: intelligence === "document" ? 4096 :
+            intelligence === "vision" ? 2048 : 3072
         }
       };
 
-      // GEMINI PRIMARY, GPT SECONDARY, GEMINI BACKUP
-      let result;
-      let providerErrors = [];
+      // PREPARE GPT CONVERSATION
+      const openAIInput = [
+        ...filteredHistory.map(m => ({
+          role: m.role === "model" ? "assistant" : "user",
+          content: m.text.slice(0, 5000)
+        })),
+        {
+          role: "user",
+          content: modeInstructions[intelligence] + "\n" +
+            userInstruction + memoryContext + knowledgeContext
+        }
+      ];
 
-      try {
-        result = await callGemini(
-          env.GEMINI_MODEL || "gemini-3.8-flash",
-          geminiPayload
-        );
-        if (!result.reply.trim()) throw new Error("Gemini returned an empty response.");
-      } catch (error) {
-        providerErrors.push("Gemini primary: " + error.message);
+      // SMART DUAL-BRAIN ROUTING
+      // GPT FIRST: technical, deep reasoning and documents.
+      // GEMINI FIRST: normal chat and visual requests.
+      // GEMINI ONLY: vision and image generation.
+      const prefersGPT =
+        ["technical", "deep", "document"].includes(intelligence) &&
+        action !== "vision" &&
+        action !== "image";
 
-        if (env.OPENAI_API_KEY && action !== "vision") {
-          try {
-            const openAIInput = [
-              ...filteredHistory.map(m => ({
-                role: m.role === "model" ? "assistant" : "user",
-                content: m.text
-              })),
-              { role: "user", content: userInstruction + memoryContext + knowledgeContext }
-            ];
+      let result = null;
+      let selectedEngine = "";
+      const providerErrors = [];
 
-            result = await callOpenAI(openAIInput);
-          } catch (openError) {
-            providerErrors.push("GPT secondary: " + openError.message);
+      async function tryGPT() {
+        if (!env.OPENAI_API_KEY) return false;
+
+        try {
+          result = await callOpenAI(openAIInput);
+          selectedEngine = "GPT";
+          return true;
+        } catch (error) {
+          providerErrors.push("GPT: " + error.message);
+          return false;
+        }
+      }
+
+      async function tryGeminiPrimary() {
+        try {
+          result = await callGemini(
+            env.GEMINI_MODEL || "gemini-3.8-flash",
+            geminiPayload
+          );
+
+          if (!result.reply.trim()) {
+            throw new Error("Gemini returned an empty response.");
+          }
+
+          selectedEngine = "Gemini";
+          return true;
+        } catch (error) {
+          providerErrors.push("Gemini primary: " + error.message);
+          return false;
+        }
+      }
+
+      async function tryGeminiBackup() {
+        try {
+          result = await callGemini(
+            env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite",
+            geminiPayload
+          );
+
+          if (!result.reply.trim()) {
+            throw new Error("Gemini backup returned an empty response.");
+          }
+
+          selectedEngine = "Gemini Backup";
+          return true;
+        } catch (error) {
+          providerErrors.push("Gemini backup: " + error.message);
+          return false;
+        }
+      }
+
+      if (prefersGPT) {
+        // TECHNICAL / DEEP / DOCUMENT: GPT FIRST
+        const gptSucceeded = await tryGPT();
+
+        if (!gptSucceeded) {
+          // GPT unavailable or failed: Gemini takes over.
+          const geminiSucceeded = await tryGeminiPrimary();
+
+          if (!geminiSucceeded) {
+            await tryGeminiBackup();
           }
         }
+      } else {
+        // NORMAL CHAT: GEMINI FIRST
+        const geminiSucceeded = await tryGeminiPrimary();
 
-        if (!result) {
-          try {
-            result = await callGemini(
-              env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite",
-              geminiPayload
-            );
-          } catch (backupError) {
-            providerErrors.push("Gemini backup: " + backupError.message);
+        if (!geminiSucceeded) {
+          // Gemini failed: GPT takes over if configured.
+          const gptSucceeded = await tryGPT();
+
+          if (!gptSucceeded) {
+            await tryGeminiBackup();
           }
         }
       }
 
-      if (!result || !result.reply.trim()) {
+      if (!result || !result.reply || !result.reply.trim()) {
         return json({
-          error: "All configured AI engines failed. " + providerErrors.join(" | ")
+          error: "All available AI engines failed. " + providerErrors.join(" | "),
+          intelligenceMode: intelligence
         }, 502);
       }
 
       return json({
         reply: result.reply,
         modelUsed: result.modelUsed,
+        selectedEngine,
+        routingMode: prefersGPT ? "GPT_FIRST" : "GEMINI_FIRST",
         intelligenceMode: intelligence,
         memoryEnabled: true,
         memoryCount: memories.length,
