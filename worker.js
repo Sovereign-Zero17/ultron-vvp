@@ -116,7 +116,9 @@ export default {
         return json({ error: "Use JPG, PNG or WebP images smaller than 5 MB." }, 400);
       }
 
-      // PRIVATE LONG-TERM MEMORY
+      const lower = message.toLowerCase().trim();
+
+      // PRIVATE PERSONAL MEMORY
       const MEMORY_KEY = "owner:long_term_memory";
       let memories = [];
 
@@ -127,8 +129,18 @@ export default {
         memories = [];
       }
 
-      const lower = message.toLowerCase();
+      // INDEPENDENT KNOWLEDGE LIBRARY
+      const KNOWLEDGE_KEY = "owner:knowledge_library";
+      let knowledge = [];
 
+      try {
+        knowledge = JSON.parse(await env.ULTRON_MEMORY.get(KNOWLEDGE_KEY) || "[]");
+        if (!Array.isArray(knowledge)) knowledge = [];
+      } catch {
+        knowledge = [];
+      }
+
+      // SAVE PERSONAL MEMORY
       if (/^(remember that|remember this|save to memory)\b/i.test(message.trim())) {
         const fact = message.trim().replace(/^(remember that|remember this|save to memory)\s*/i, "").trim();
 
@@ -146,6 +158,7 @@ export default {
         }
       }
 
+      // RECALL PERSONAL MEMORY
       if (/^(what do you remember|show my memories|recall my memory)\b/i.test(message.trim())) {
         return json({
           reply: memories.length
@@ -156,6 +169,7 @@ export default {
         });
       }
 
+      // CLEAR PERSONAL MEMORY
       if (/^(forget everything|clear all my memories)\b/i.test(message.trim())) {
         await env.ULTRON_MEMORY.delete(MEMORY_KEY);
         return json({
@@ -165,6 +179,7 @@ export default {
         });
       }
 
+      // FORGET PERSONAL MEMORY
       if (/^forget\b/i.test(message.trim())) {
         const target = message.trim().replace(/^forget\s*/i, "").toLowerCase();
         const before = memories.length;
@@ -178,6 +193,118 @@ export default {
             : "I couldn't find that information in your saved memory.",
           modelUsed: "ULTRON MEMORY",
           intelligenceMode: "memory"
+        });
+      }
+
+      // SAVE KNOWLEDGE EXPLICITLY
+      if (/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i.test(message.trim())) {
+        const fact = message.trim().replace(/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i, "").trim();
+
+        if (!fact) {
+          return json({ error: "Please provide the knowledge you want ULTRON to save." }, 400);
+        }
+
+        const duplicate = knowledge.some(item =>
+          item.text.toLowerCase() === fact.toLowerCase()
+        );
+
+        if (duplicate) {
+          return json({
+            reply: "This information is already stored in my knowledge library.",
+            modelUsed: "ULTRON KNOWLEDGE",
+            intelligenceMode: "knowledge",
+            knowledgeCount: knowledge.length
+          });
+        }
+
+        knowledge.push({
+          id: randomToken().slice(0, 12),
+          text: fact.slice(0, 4000),
+          date: new Date().toISOString()
+        });
+
+        knowledge = knowledge.slice(-500);
+
+        await env.ULTRON_MEMORY.put(KNOWLEDGE_KEY, JSON.stringify(knowledge));
+
+        return json({
+          reply: "Knowledge saved successfully in my independent ULTRON knowledge library.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // SHOW KNOWLEDGE LIBRARY
+      if (/^(show my knowledge|show knowledge library|list my knowledge|what is in your knowledge library)\b/i.test(lower)) {
+        return json({
+          reply: knowledge.length
+            ? "ULTRON KNOWLEDGE LIBRARY:\n\n" + knowledge.map((item, i) => (i + 1) + ". " + item.text).join("\n\n")
+            : "Your knowledge library is empty. Use 'Learn: ...' to add information.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // SEARCH KNOWLEDGE LIBRARY
+      if (/^(search knowledge|search my knowledge|find in knowledge|what do you know about)\b/i.test(lower)) {
+        const query = message.trim().replace(/^(search knowledge|search my knowledge|find in knowledge|what do you know about)\s*/i, "").trim();
+
+        if (!query) {
+          return json({
+            reply: "Tell me what topic you want me to search for.",
+            modelUsed: "ULTRON KNOWLEDGE",
+            intelligenceMode: "knowledge"
+          });
+        }
+
+        const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 2);
+        const matches = knowledge.map(item => {
+          const content = item.text.toLowerCase();
+          const score = terms.reduce((total, term) => total + (content.includes(term) ? 1 : 0), 0);
+          return { item, score };
+        }).filter(result => result.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 15);
+
+        return json({
+          reply: matches.length
+            ? "Knowledge library search results:\n\n" + matches.map((result, i) => (i + 1) + ". " + result.item.text).join("\n\n")
+            : "I couldn't find matching information in my knowledge library.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
+        });
+      }
+
+      // CLEAR KNOWLEDGE LIBRARY
+      if (/^(clear knowledge library|delete all knowledge|clear all knowledge)\b/i.test(lower)) {
+        await env.ULTRON_MEMORY.delete(KNOWLEDGE_KEY);
+        return json({
+          reply: "The independent ULTRON knowledge library has been cleared.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: 0
+        });
+      }
+
+      // DELETE MATCHING KNOWLEDGE
+      if (/^(forget knowledge|delete knowledge about|remove knowledge about)\b/i.test(lower)) {
+        const target = message.trim().replace(/^(forget knowledge|delete knowledge about|remove knowledge about)\s*/i, "").toLowerCase();
+        const before = knowledge.length;
+
+        knowledge = knowledge.filter(item => !item.text.toLowerCase().includes(target));
+
+        await env.ULTRON_MEMORY.put(KNOWLEDGE_KEY, JSON.stringify(knowledge));
+
+        return json({
+          reply: knowledge.length < before
+            ? "Matching information has been removed from the knowledge library."
+            : "I couldn't find matching knowledge to remove.",
+          modelUsed: "ULTRON KNOWLEDGE",
+          intelligenceMode: "knowledge",
+          knowledgeCount: knowledge.length
         });
       }
 
@@ -217,13 +344,13 @@ export default {
       const corePersonality = `
 You are ULTRON VP, an advanced personal AI assistant.
 
-You have your own identity, private persistent memory and adaptive intelligence.
-Use the supplied memory only when relevant. Do not invent memories.
-You are practical, accurate, observant and helpful.
+You have your own identity, private persistent memory and an independent knowledge library.
+Use supplied personal memory and knowledge only when relevant.
+Never claim that you know something from the knowledge library unless it is actually supplied.
+Do not invent memories, knowledge, facts, measurements, sources or actions.
 
 For technical problems, separate confirmed facts from possibilities.
 For visual questions, describe only what is visible.
-Never invent facts, measurements, sources or actions.
 Use clear everyday language and answer the actual question.
 Do not reveal private chain-of-thought.
 Be confident but never arrogant.
@@ -238,7 +365,35 @@ Be confident but never arrogant.
       };
 
       const memoryContext = memories.length
-        ? "\n\nRELEVANT PRIVATE ULTRON MEMORY:\n" + memories.map(m => "- " + m.text).join("\n")
+        ? "\n\nRELEVANT PRIVATE ULTRON MEMORY:\n" + memories.slice(-30).map(m => "- " + m.text).join("\n")
+        : "";
+
+      // RETRIEVE RELEVANT KNOWLEDGE AUTOMATICALLY
+      const stopWords = new Set([
+        "the", "and", "for", "that", "this", "with", "from", "what",
+        "when", "where", "which", "how", "why", "can", "could",
+        "would", "should", "you", "your", "about", "please", "tell",
+        "give", "show", "help", "want", "need", "does", "have"
+      ]);
+
+      const searchTerms = lower
+        .split(/[^a-z0-9]+/)
+        .filter(word => word.length > 2 && !stopWords.has(word));
+
+      const relevantKnowledge = knowledge.map(item => {
+        const content = item.text.toLowerCase();
+        const score = searchTerms.reduce((total, term) =>
+          total + (content.includes(term) ? 1 : 0), 0
+        );
+        return { item, score };
+      })
+        .filter(result => result.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 12);
+
+      const knowledgeContext = relevantKnowledge.length
+        ? "\n\nRELEVANT INFORMATION FROM ULTRON'S PRIVATE KNOWLEDGE LIBRARY:\n" +
+          relevantKnowledge.map((result, i) => (i + 1) + ". " + result.item.text).join("\n")
         : "";
 
       let userInstruction = message;
@@ -253,7 +408,7 @@ Be confident but never arrogant.
         userInstruction = "Create a professional document based on this request:\n" + message;
       }
 
-      // IMAGE RECREATION
+      // GEMINI API
       async function callGemini(model, payload) {
         if (!env.GEMINI_API_KEY) throw new Error("Gemini API key is missing.");
 
@@ -288,6 +443,7 @@ Be confident but never arrogant.
         };
       }
 
+      // OPENAI SECONDARY ENGINE
       async function callOpenAI(input) {
         if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured.");
 
@@ -299,7 +455,7 @@ Be confident but never arrogant.
           },
           body: JSON.stringify({
             model: env.OPENAI_MODEL || "gpt-6-luna",
-            instructions: corePersonality + memoryContext + "\n" + modeInstructions[intelligence],
+            instructions: corePersonality + memoryContext + knowledgeContext + "\n" + modeInstructions[intelligence],
             input
           }),
           signal: AbortSignal.timeout(55000)
@@ -322,6 +478,7 @@ Be confident but never arrogant.
         return { reply, modelUsed: env.OPENAI_MODEL || "gpt-6-luna" };
       }
 
+      // IMAGE RECREATION
       if (action === "image") {
         if (!image) return json({ error: "Please upload a photo first." }, 400);
 
@@ -355,7 +512,7 @@ Be confident but never arrogant.
       const userParts = [];
       if (image) userParts.push({ inlineData: { mimeType, data: image } });
       userParts.push({
-        text: modeInstructions[intelligence] + "\n" + userInstruction + memoryContext
+        text: modeInstructions[intelligence] + "\n" + userInstruction + memoryContext + knowledgeContext
       });
 
       const geminiPayload = {
@@ -369,7 +526,7 @@ Be confident but never arrogant.
         }
       };
 
-      // GEMINI PRIMARY, GPT-6 LUNA SECONDARY, GEMINI BACKUP
+      // GEMINI PRIMARY, GPT SECONDARY, GEMINI BACKUP
       let result;
       let providerErrors = [];
 
@@ -389,7 +546,7 @@ Be confident but never arrogant.
                 role: m.role === "model" ? "assistant" : "user",
                 content: m.text
               })),
-              { role: "user", content: userInstruction + memoryContext }
+              { role: "user", content: userInstruction + memoryContext + knowledgeContext }
             ];
 
             result = await callOpenAI(openAIInput);
@@ -422,6 +579,9 @@ Be confident but never arrogant.
         intelligenceMode: intelligence,
         memoryEnabled: true,
         memoryCount: memories.length,
+        knowledgeEnabled: true,
+        knowledgeCount: knowledge.length,
+        knowledgeUsed: relevantKnowledge.length,
         vision: action === "vision"
       });
 
