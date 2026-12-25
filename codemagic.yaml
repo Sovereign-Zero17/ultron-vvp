@@ -12,13 +12,24 @@ workflows:
         script: |
           brew install xcodegen
 
-      - name: Check and Generate Xcode Project
+      - name: Locate iOS Project Files
         script: |
-          echo "Checking iOS project files..."
+          echo "Repository location:"
           pwd
-          ls -la ios-app
-          test -f ios-app/project.yml
-          xcodegen generate --spec ios-app/project.yml
+          echo "All files:"
+          find . -maxdepth 5 -type f -print
+          echo "Searching for project specification:"
+          find . -iname "project.yml" -print
+
+          SPEC="$(find . -iname "project.yml" -type f | head -n 1)"
+
+          if [ -z "$SPEC" ]; then
+            echo "ERROR: project.yml was not found."
+            exit 1
+          fi
+
+          echo "Found project specification: $SPEC"
+          xcodegen generate --spec "$SPEC"
 
       - name: Build ULTRON VP
         script: |
