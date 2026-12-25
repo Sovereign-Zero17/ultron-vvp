@@ -10,19 +10,32 @@ workflows:
     scripts:
       - name: Install XcodeGen
         script: |
+          set -euo pipefail
           brew install xcodegen
 
-      - name: Generate Xcode Project
+      - name: Verify iOS project files
         script: |
-          cd "$CM_BUILD_DIR/ios-app"
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/ios-app/ios-app"
+          test -f project.yml
+          test -f UltronApp.swift
+          echo "Project directory:"
+          pwd
+          echo "Swift source files:"
+          find . -maxdepth 2 -name "*.swift" -print
+
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/ios-app/ios-app"
           xcodegen generate --spec project.yml
-          echo "Generated project files:"
-          find . -maxdepth 3 -name "*.xcodeproj" -print
           test -d ULTRONVP.xcodeproj
+          xcodebuild -list -project ULTRONVP.xcodeproj
 
       - name: Build ULTRON VP
         script: |
-          cd "$CM_BUILD_DIR/ios-app"
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/ios-app/ios-app"
           xcodebuild \
             -project ULTRONVP.xcodeproj \
             -scheme ULTRONVP \
