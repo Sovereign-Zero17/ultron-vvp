@@ -12,33 +12,23 @@ workflows:
         script: |
           brew install xcodegen
 
-      - name: Locate iOS Project Files
+      - name: Generate Xcode Project
         script: |
-          echo "Repository location:"
-          pwd
-          echo "All files:"
-          find . -maxdepth 5 -type f -print
-          echo "Searching for project specification:"
-          find . -iname "project.yml" -print
-
-          SPEC="$(find . -iname "project.yml" -type f | head -n 1)"
-
-          if [ -z "$SPEC" ]; then
-            echo "ERROR: project.yml was not found."
-            exit 1
-          fi
-
-          echo "Found project specification: $SPEC"
-          xcodegen generate --spec "$SPEC"
+          cd "$CM_BUILD_DIR/ios-app"
+          xcodegen generate --spec project.yml
+          echo "Generated project files:"
+          find . -maxdepth 3 -name "*.xcodeproj" -print
+          test -d ULTRONVP.xcodeproj
 
       - name: Build ULTRON VP
         script: |
+          cd "$CM_BUILD_DIR/ios-app"
           xcodebuild \
-            -project ios-app/ULTRONVP.xcodeproj \
+            -project ULTRONVP.xcodeproj \
             -scheme ULTRONVP \
             -configuration Debug \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
             CODE_SIGNING_ALLOWED=NO \
             build
 
