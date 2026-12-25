@@ -2,7 +2,6 @@ workflows:
   ultron-ios:
     name: ULTRON VP iOS Build
     max_build_duration: 60
-
     instance_type: mac_mini_m2
 
     environment:
@@ -13,10 +12,13 @@ workflows:
         script: |
           brew install xcodegen
 
-      - name: Generate Xcode project
+      - name: Check and Generate Xcode Project
         script: |
-          cd ios-app
-          xcodegen generate
+          echo "Checking iOS project files..."
+          pwd
+          ls -la ios-app
+          test -f ios-app/project.yml
+          xcodegen generate --spec ios-app/project.yml
 
       - name: Build ULTRON VP
         script: |
