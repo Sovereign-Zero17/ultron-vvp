@@ -1,9 +1,54 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const endpoint = "/.netlify/functions/ultron-ai";
 
-    if (url.pathname !== endpoint) {
+    const ULTRON_ENDPOINT = "/.netlify/functions/ultron-ai";
+    const ARES_VERIFY_ENDPOINT = "/api/ares/verify";
+
+    // ARES: SERVER-SIDE PIN VERIFICATION
+    if (url.pathname === ARES_VERIFY_ENDPOINT) {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: corsHeaders()
+        });
+      }
+
+      if (request.method !== "POST") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+
+      try {
+        if (!env.ARES_PIN) {
+          return json({
+            error: "ARES PIN is not configured in Cloudflare."
+          }, 500);
+        }
+
+        const body = await request.json();
+        const enteredPin = String(body.pin || "");
+
+        if (enteredPin !== env.ARES_PIN) {
+          return json({
+            authorized: false,
+            error: "Incorrect ARES code."
+          }, 401);
+        }
+
+        return json({
+          authorized: true,
+          message: "ARES access verified."
+        });
+
+      } catch {
+        return json({
+          error: "Invalid ARES verification request."
+        }, 400);
+      }
+    }
+
+    // EXISTING ULTRON VP ENDPOINT
+    if (url.pathname !== ULTRON_ENDPOINT) {
       return env.ASSETS.fetch(request);
     }
 
@@ -22,10 +67,13 @@ export default {
       const apiKey = env.GEMINI_API_KEY;
 
       if (!apiKey) {
-        return json({ error: "Gemini API key is missing in Cloudflare." }, 500);
+        return json({
+          error: "Gemini API key is missing in Cloudflare."
+        }, 500);
       }
 
       let body;
+
       try {
         body = await request.json();
       } catch {
@@ -33,22 +81,30 @@ export default {
       }
 
       const action = body.action || "chat";
+
       const message = typeof body.message === "string"
         ? body.message.slice(0, 12000)
         : "";
 
-      const image = typeof body.image === "string" ? body.image : "";
+      const image = typeof body.image === "string"
+        ? body.image
+        : "";
+
       const mimeType = body.mimeType || "image/jpeg";
 
       if (!message && !image) {
-        return json({ error: "Please enter a message or upload a photo." }, 400);
+        return json({
+          error: "Please enter a message or upload a photo."
+        }, 400);
       }
 
       if (image && (
         !["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
         image.length > 7000000
       )) {
-        return json({ error: "Use a JPG, PNG or WebP photo smaller than 5 MB." }, 400);
+        return json({
+          error: "Use a JPG, PNG or WebP photo smaller than 5 MB."
+        }, 400);
       }
 
       // PREVENT DUPLICATE CURRENT MESSAGE
@@ -79,7 +135,9 @@ export default {
       // IMAGE RECREATION
       if (action === "image") {
         if (!image) {
-          return json({ error: "Please upload a photo first." }, 400);
+          return json({
+            error: "Please upload a photo first."
+          }, 400);
         }
 
         const result = await fetch(
@@ -95,7 +153,10 @@ export default {
                 role: "user",
                 parts: [
                   {
-                    text: "Recreate or edit this image according to the instruction. Keep the main subject recognizable. Instruction: " + message
+                    text:
+                      "Recreate or edit this image according to the instruction. " +
+                      "Keep the main subject recognizable. Instruction: " +
+                      message
                   },
                   {
                     inlineData: {
@@ -121,9 +182,17 @@ export default {
           }, result.status);
         }
 
-        const output = data.candidates?.[0]?.content?.parts || [];
-        const imagePart = output.find(part => part.inlineData?.data);
-        const reply = output.map(part => part.text || "").filter(Boolean).join("\n");
+        const output =
+          data.candidates?.[0]?.content?.parts || [];
+
+        const imagePart = output.find(
+          part => part.inlineData?.data
+        );
+
+        const reply = output
+          .map(part => part.text || "")
+          .filter(Boolean)
+          .join("\n");
 
         if (!imagePart) {
           return json({
@@ -133,9 +202,11 @@ export default {
 
         return json({
           reply: reply || "Your image is ready.",
-          image: "data:" +
+          image:
+            "data:" +
             (imagePart.inlineData.mimeType || "image/png") +
-            ";base64," + imagePart.inlineData.data
+            ";base64," +
+            imagePart.inlineData.data
         });
       }
 
@@ -166,7 +237,9 @@ export default {
           "Never claim to perform actions you cannot perform.\n\n";
       }
 
-      userParts.push({ text: instruction + message });
+      userParts.push({
+        text: instruction + message
+      });
 
       const requestBody = {
         systemInstruction: {
@@ -194,13 +267,15 @@ export default {
         "gemini-3.5-flash-lite"
       ];
 
-      let lastError = "AI service is temporarily unavailable.";
+      let lastError =
+        "AI service is temporarily unavailable.";
 
       for (const model of models) {
         try {
           const result = await fetch(
             "https://generativelanguage.googleapis.com/v1beta/models/" +
-            model + ":generateContent",
+            model +
+            ":generateContent",
             {
               method: "POST",
               headers: {
@@ -215,7 +290,8 @@ export default {
           const data = await result.json();
 
           if (!result.ok) {
-            lastError = data.error?.message || "Gemini request failed.";
+            lastError =
+              data.error?.message || "Gemini request failed.";
 
             if ([429, 500, 502, 503, 504].includes(result.status)) {
               continue;
@@ -224,9 +300,10 @@ export default {
             return json({ error: lastError }, result.status);
           }
 
-          const reply = data.candidates?.[0]?.content?.parts
-            ?.map(part => part.text || "")
-            .join("") || "";
+          const reply =
+            data.candidates?.[0]?.content?.parts
+              ?.map(part => part.text || "")
+              .join("") || "";
 
           if (!reply) {
             lastError = "The AI returned an empty response.";
@@ -239,12 +316,15 @@ export default {
           });
 
         } catch (error) {
-          lastError = error.message || "AI connection timed out.";
+          lastError =
+            error.message || "AI connection timed out.";
         }
       }
 
       return json({
-        error: "Both AI models are temporarily unavailable. " + lastError
+        error:
+          "Both AI models are temporarily unavailable. " +
+          lastError
       }, 503);
 
     } catch (error) {
@@ -261,7 +341,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Content-Type": "application/json"
   };
 }
