@@ -201,7 +201,11 @@ let selectedFile=null;
 let currentAction="chat";
 let voiceEnabled=true;
 let recognition=null;
-let isBusy=false;
+
+/* NEW: request queue and separate API conversation history */
+let requestQueue=[];
+let queueRunning=false;
+let apiHistory=[];
 
 const STORAGE_KEY="ultron_vp_archive_v3";
 
@@ -244,6 +248,7 @@ function addMessage(role,text,imageUrl){
  row.appendChild(bubble);
  chatbox.appendChild(row);
  chatbox.scrollTop=chatbox.scrollHeight;
+ return row;
 }
 
 function saveArchive(){
@@ -299,14 +304,16 @@ function loadArchive(id){
  if(!item)return;
 
  history=item.history||[];
+ apiHistory=history.map(m=>({role:m.role,text:m.text}));
  chatbox.innerHTML="";
-
  history.forEach(m=>addMessage(m.role==="user"?"user":"ai",m.text));
  toast("Archive session loaded");
 }
 
 function resetSession(){
  history=[];
+ apiHistory=[];
+ requestQueue=[];
  selectedFile=null;
  $("filePreview").style.display="none";
  $("filePreview").innerHTML="";
@@ -324,8 +331,14 @@ function speak(text){
  utterance.rate=1;
  utterance.pitch=1;
  utterance.onstart=()=>setState("speaking","VOICE TRANSMISSION");
- utterance.onend=()=>setState("ready","SYSTEM READY");
- utterance.onerror=()=>setState("ready","SYSTEM READY");
+ utterance.onend=()=>{
+  if(queueRunning)setState("busy","NEURAL PROCESSING");
+  else setState("ready","SYSTEM READY");
+ };
+ utterance.onerror=()=>{
+  if(queueRunning)setState("busy","NEURAL PROCESSING");
+  else setState("ready","SYSTEM READY");
+ };
 
  speechSynthesis.speak(utterance);
 }
@@ -333,7 +346,7 @@ function speak(text){
 function stopSpeaking(){
  if("speechSynthesis"in window)speechSynthesis.cancel();
  if(recognition){try{recognition.stop()}catch(e){}}
- setState("ready","SYSTEM READY");
+ setState(queueRunning?"busy":"ready",queueRunning?"NEURAL PROCESSING":"SYSTEM READY");
 }
 
 function fileToBase64(file){
@@ -342,12 +355,13 @@ function fileToBase64(file){
   reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");
   reader.onerror=()=>reject(new Error("Unable to read selected file"));
   reader.readAsDataURL(file);
- });
+}
+
+);
 }
 
 function showFile(file){
  selectedFile=file;
-
  const preview=$("filePreview");
  preview.style.display="block";
  preview.innerHTML="";
@@ -364,16 +378,10 @@ function showFile(file){
  }
 }
 
-/* CORRECTED SEND SYSTEM */
+/* NEW SEND SYSTEM: accepts messages immediately and queues their requests */
 async function send(action){
 
- if(isBusy){
-  toast("ULTRON is still processing. Please wait for the current reply.");
-  return;
- }
-
  const message=promptBox.value.trim();
-
  if(!message&&!selectedFile){
   toast("Enter a message or attach a file first.");
   return;
@@ -388,27 +396,21 @@ async function send(action){
 
  try{
   if(file&&file.type.startsWith("image/")){
-
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
     toast("Choose a JPG, PNG or WebP image.");
     return;
    }
-
    if(file.size>4*1024*1024){
     toast("Please choose an image smaller than 4 MB.");
     return;
    }
-
    image=await fileToBase64(file);
    mimeType=file.type;
-
   }else if(file){
-
    if(file.size>1.5*1024*1024){
     toast("Text file is too large.");
     return;
    }
-
    if(/\.(txt|md|csv|json|log)$/i.test(file.name)||file.type.startsWith("text/")){
     fileText=await file.text();
    }else{
@@ -416,7 +418,6 @@ async function send(action){
     ". Its contents are not extracted by this browser version. Ask the user to paste the relevant text if needed.";
    }
   }
-
  }catch(error){
   toast(error.message||"Unable to read the attached file.");
   return;
@@ -427,128 +428,147 @@ async function send(action){
  if(fileText){
   finalMessage+="\n\nATTACHED FILE: "+file.name+"\n"+fileText.slice(0,18000);
  }
-
  if(!finalMessage&&image){
   finalMessage="Please analyse this uploaded photo and describe what you can see.";
  }
-
  if(requestAction==="image"&&!image){
   toast("Upload a photo before using Image Recreation.");
   return;
  }
-
  if(requestAction==="photo"&&!image&&!fileText){
   toast("Upload a photo first.");
   return;
  }
-
  if(!finalMessage){
   finalMessage="Create a professional document from the available information.";
  }
 
- isBusy=true;
- $("sendBtn").disabled=true;
-
+ /* Put the user's message on screen immediately */
  addMessage("user",finalMessage);
  history.push({role:"user",text:finalMessage});
 
  promptBox.value="";
- setState("busy","NEURAL PROCESSING");
+
+ requestQueue.push({
+  action:requestAction==="photo"?"chat":requestAction,
+  message:finalMessage,
+  image:image,
+  mimeType:mimeType
+ });
+
+ selectedFile=null;
+ $("filePreview").style.display="none";
+ $("filePreview").innerHTML="";
+
+ $("sendBtn").disabled=false;
+ $("sendBtn").textContent="SEND ↗";
 
  $("neural").textContent="87%";
  $("neuralText").textContent="87%";
  $("neuralBar").style.width="87%";
 
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),120000);
+ toast(requestQueue.length+(queueRunning?1:0)+" message(s) waiting or processing");
 
- try{
+ processQueue();
+}
 
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   signal:controller.signal,
-   body:JSON.stringify({
-    action:requestAction==="photo"?"chat":requestAction,
-    message:finalMessage,
-    image:image,
-    mimeType:mimeType,
-    history:history.slice(-16)
-   })
-  });
+/* Requests run one by one, preserving conversation and reply order */
+async function processQueue(){
 
-  let data={};
+ if(queueRunning)return;
+ queueRunning=true;
+
+ while(requestQueue.length){
+
+  const item=requestQueue.shift();
+  setState("busy","NEURAL PROCESSING");
+
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),120000);
 
   try{
-   data=await response.json();
+
+   apiHistory.push({role:"user",text:item.message});
+
+   const response=await fetch(API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    signal:controller.signal,
+    body:JSON.stringify({
+     action:item.action,
+     message:item.message,
+     image:item.image,
+     mimeType:item.mimeType,
+     history:apiHistory.slice(-16)
+    })
+   });
+
+   let data={};
+   try{
+    data=await response.json();
+   }catch(error){
+    throw new Error("The server returned an invalid response.");
+   }
+
+   if(!response.ok){
+    throw new Error(data.error||"Server request failed ("+response.status+").");
+   }
+
+   const reply=data.reply||"ULTRON received your request but returned no text.";
+
+   addMessage("ai",reply,data.image||null);
+   history.push({role:"model",text:reply});
+   apiHistory.push({role:"model",text:reply});
+
+   if(data.image){
+    const link=document.createElement("a");
+    link.href=data.image;
+    link.download="ultron-created-image.png";
+    link.textContent="Download generated image";
+    link.style.cssText="display:block;color:#63eaff;font-size:11px;margin:8px";
+    const lastMessage=chatbox.lastElementChild;
+    const bubble=lastMessage&&lastMessage.querySelector(".bubble");
+    if(bubble)bubble.appendChild(link);
+   }
+
+   saveArchive();
+
+   if(voiceEnabled)speak(reply);
+
+   if(item.action==="document"){
+    const blob=new Blob([reply],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="ULTRON-VP-Document.txt";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }
+
   }catch(error){
-   throw new Error("The server returned an invalid response.");
+
+   const reason=error.name==="AbortError"
+    ?"Request timed out after 120 seconds. Please try again."
+    :error.message||"Unable to connect to ULTRON.";
+
+   addMessage("ai","CONNECTION ERROR: "+reason);
+   toast(reason);
+
+  }finally{
+   clearTimeout(timeout);
   }
+ }
 
-  if(!response.ok){
-   throw new Error(data.error||"Server request failed ("+response.status+").");
-  }
+ queueRunning=false;
 
-  const reply=data.reply||"ULTRON received your request but returned no text.";
+ $("neural").textContent="23%";
+ $("neuralText").textContent="23%";
+ $("neuralBar").style.width="23%";
 
-  addMessage("ai",reply,data.image||null);
-  history.push({role:"model",text:reply});
-
-  if(data.image){
-   const link=document.createElement("a");
-   link.href=data.image;
-   link.download="ultron-created-image.png";
-   link.textContent="Download generated image";
-   link.style.cssText="display:block;color:#63eaff;font-size:11px;margin:8px";
-
-   const lastMessage=chatbox.lastElementChild;
-   const bubble=lastMessage&&lastMessage.querySelector(".bubble");
-
-   if(bubble)bubble.appendChild(link);
-  }
-
-  saveArchive();
-
-  if(voiceEnabled)speak(reply);
-
-  if(requestAction==="document"){
-   const blob=new Blob([reply],{type:"text/plain;charset=utf-8"});
-   const url=URL.createObjectURL(blob);
-   const link=document.createElement("a");
-
-   link.href=url;
-   link.download="ULTRON-VP-Document.txt";
-   link.click();
-
-   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-
-  selectedFile=null;
-  $("filePreview").style.display="none";
-  $("filePreview").innerHTML="";
-
- }catch(error){
-
-  const reason=error.name==="AbortError"
-   ?"Request timed out after 120 seconds. Please try again."
-   :error.message||"Unable to connect to ULTRON.";
-
-  addMessage("ai","CONNECTION ERROR: "+reason);
-  toast(reason);
-
- }finally{
-
-  clearTimeout(timeout);
-  isBusy=false;
-  $("sendBtn").disabled=false;
-
-  $("neural").textContent="23%";
-  $("neuralText").textContent="23%";
-  $("neuralBar").style.width="23%";
-
-  if(!("speechSynthesis"in window)||!speechSynthesis.speaking){
-   setState("ready","SYSTEM READY");
-  }
+ if(!("speechSynthesis"in window)||!speechSynthesis.speaking){
+  setState("ready","SYSTEM READY");
+ }else{
+  setState("speaking","VOICE TRANSMISSION");
  }
 }
 
@@ -579,12 +599,12 @@ function startVoice(){
 
  recognition.onerror=event=>{
   toast("Voice input: "+event.error);
-  setState("ready","SYSTEM READY");
+  setState(queueRunning?"busy":"ready",queueRunning?"NEURAL PROCESSING":"SYSTEM READY");
  };
 
  recognition.onend=()=>{
   if(document.body.classList.contains("listening")){
-   setState("ready","SYSTEM READY");
+   setState(queueRunning?"busy":"ready",queueRunning?"NEURAL PROCESSING":"SYSTEM READY");
   }
  };
 
@@ -604,11 +624,9 @@ function downloadChat(){
  const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
-
  link.href=url;
  link.download="ULTRON-VP-Conversation.txt";
  link.click();
-
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
