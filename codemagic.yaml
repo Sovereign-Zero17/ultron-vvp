@@ -1,0 +1,33 @@
+workflows:
+  ultron-ios:
+    name: ULTRON VP iOS Build
+    max_build_duration: 60
+
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        script: |
+          cd ios-app
+          xcodegen generate
+
+      - name: Build ULTRON VP
+        script: |
+          xcodebuild \
+            -project ios-app/ULTRONVP.xcodeproj \
+            -scheme ULTRONVP \
+            -configuration Debug \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+    artifacts:
+      - build/Build/Products/Debug-iphoneos/*.app
