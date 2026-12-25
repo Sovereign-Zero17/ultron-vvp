@@ -44,7 +44,6 @@ border:1px solid transparent;border-radius:11px;background:transparent;color:#a8
 .nav .ico{width:22px;text-align:center;font-size:16px;color:var(--cyan)}
 .nav:hover,.nav.active{background:linear-gradient(100deg,#123a5b99,#0b1c32aa);
 border-color:#3ccfff44;color:#fff;box-shadow:inset 3px 0 var(--cyan)}
-/* ARES SIDEBAR BUTTON */
 #aresLaunchButton{
  width:100%;display:flex;align-items:center;gap:11px;text-align:left;
  padding:12px;border:1px solid rgba(84,232,255,.35);border-radius:11px;
@@ -163,7 +162,6 @@ body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
 .right-card:last-child{grid-column:1/-1}.toolbtn{font-size:9px;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
-/* GAMING PAGE LAUNCH BUTTON */
 #ultronGamingButton{
  position:fixed !important;right:14px !important;
  bottom:max(18px, env(safe-area-inset-bottom)) !important;
@@ -201,7 +199,6 @@ body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
   <button class="nav" data-page="files"><span class="ico">▣</span>File Intelligence</button>
   <button class="nav" data-page="archive"><span class="ico">◷</span>Chat Archive</button>
 
-  <!-- ARES MODULE LINK -->
   <a class="nav" id="aresLaunchButton" href="/ares.html">
    <span class="ico">🛡️</span>ARES
   </a>
@@ -292,7 +289,6 @@ body.speaking .core{box-shadow:0 0 35px #a47cff,0 0 110px #684bff99}
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- GAMING & LIVE CONTROL PAGE LINK -->
 <a href="/gaming.html" id="ultronGamingButton" aria-label="Open Gaming and Live Control">
  ⚡ GAMING & LIVE CONTROL
 </a>
@@ -522,7 +518,6 @@ function clock(){
 }
 clock();setInterval(clock,30000);renderArchive();
 for(let i=0;i<32;i++){const el=document.createElement("i");$("wave").appendChild(el)}
-// Ambient star field — decorative only.
 (()=>{
  const canvas=$("stars"),ctx=canvas.getContext("2d");let points=[];
  function resize(){
@@ -536,6 +531,196 @@ for(let i=0;i<32;i++){const el=document.createElement("i");$("wave").appendChild
   requestAnimationFrame(draw);
  }
  addEventListener("resize",resize);resize();draw();
+})();
+</script>
+<script>
+(function attachUltronRegistry() {
+  "use strict";
+
+  const RAW_CAPABILITIES = [
+    "ULTRON CORE","ULTRON GENESIS","ULTRON NEXUS","ULTRON SENTINEL","ULTRON AUTONOMY","ULTRON GOVERNOR",
+    "ULTRON EVOLUTION","ULTRON EVOLUTION ENGINE","ULTRON COMMAND","ULTRON COMMANDER","ULTRON COMMAND MODE",
+    "ULTRON COMMAND DECK","ULTRON COMMAND BRIDGE","ULTRON MASTER CONTROL PANEL","ULTRON MISSION CONTROL",
+    "ULTRON MISSION PLANNER","ULTRON MISSION SCHEDULER","ULTRON MISSION EXECUTOR","ULTRON MISSION OBSERVER",
+    "ULTRON MISSION AUDITOR","ULTRON MISSION RECOVERY","ULTRON MISSION REPORTER","ULTRON DIGITAL TWIN",
+    "ULTRON DIGITAL TWIN WORLD","ULTRON DIGITAL UNIVERSE","ULTRON DIGITAL WORLD","ULTRON DIGITAL MEMORY",
+    "ULTRON DIGITAL FORENSICS","ULTRON DIGITAL COMMANDER","ULTRON DIGITAL ARCHIVE","ULTRON DIGITAL VAULT",
+    "ULTRON CONSCIOUS CORE","ULTRON COGNITION","ULTRON META-REASONING","ULTRON REASONING ENGINE",
+    "ULTRON DECISION ENGINE","ULTRON DECISION MATRIX","ULTRON STRATEGIC MIND","ULTRON STRATEGY",
+    "ULTRON PARALLEL THINKING","ULTRON COUNCIL","ULTRON HIVE MIND","ULTRON SWARM","ULTRON AGENT NETWORK",
+    "ULTRON AGENT CONTROL","ULTRON MULTI-AGENT INTELLIGENCE","ULTRON FUTURE SIMULATOR","ULTRON SCENARIO ENGINE",
+    "ULTRON SCENARIO LAB","ULTRON SIMULATION","ULTRON PREDICT","ULTRON FORESIGHT","ULTRON DISCOVERY",
+    "ULTRON PROBLEM SOLVER","ULTRON INVESTIGATOR","ULTRON DETECTIVE","ULTRON SYNTHESIS","ULTRON MATHEMATICS",
+    "ULTRON KNOWLEDGE INTELLIGENCE","ULTRON KNOWLEDGE UNIVERSE","ULTRON KNOWLEDGE GRAPH","ULTRON KNOWLEDGE FUSION",
+    "ULTRON KNOWLEDGE DISCOVERY","ULTRON KNOWLEDGE RADAR","ULTRON KNOWLEDGE AUDIT","ULTRON KNOWLEDGE MAP",
+    "ULTRON KNOWLEDGE ARCHIVE","ULTRON KNOWLEDGE ENGINE","ULTRON MEMORY ENGINE","ULTRON MEMORY MATRIX",
+    "ULTRON MEMORY FABRIC","ULTRON MEMORY MAP","ULTRON MEMORY PALACE","ULTRON MEMORY RESTORE",
+    "ULTRON ADVANCED MEMORY","ULTRON PERSONAL MEMORY","ULTRON RESEARCH LAB","ULTRON DEEP SEARCH",
+    "ULTRON GLOBAL INTELLIGENCE","ULTRON SOURCE CHECK","ULTRON TRUTH CHECK","ULTRON PATENT LAB",
+    "ULTRON SCIENCE MAP","ULTRON SCIENCE LAB","ULTRON QUANTUM LAB","ULTRON MODEL ARENA","ULTRON MODEL FACTORY",
+    "ULTRON MODEL FORGE","ULTRON MODEL TRAINING LAB","ULTRON NEURAL MAP","ULTRON NEURAL CORE",
+    "ULTRON DREAM LAB","ULTRON TIMECORE","ULTRON TIME MACHINE","ULTRON PREDICTION ENGINE","ULTRON TREND RADAR",
+    "ULTRON AUTOPILOT","ULTRON ORCHESTRA","ULTRON ORCHESTRATOR","ULTRON NEXUS HUB","ULTRON API HUB",
+    "ULTRON API MANAGER","ULTRON PLUGIN MARKETPLACE","ULTRON MODULE STORE","ULTRON CONNECT",
+    "ULTRON DEVICE LINK","ULTRON DEVICE CONTROL","ULTRON CLOUD","ULTRON SERVER","ULTRON DATABASE",
+    "ULTRON NETWORK","ULTRON EDGE","ULTRON OFFLINE","ULTRON LOCAL BRAIN","ULTRON ROBOTICS",
+    "ULTRON ROBOTICS HUB","ULTRON VISION","ULTRON LIVE VISION","ULTRON SPATIAL INTELLIGENCE",
+    "ULTRON OBJECT INTELLIGENCE","ULTRON TEXT INTELLIGENCE","ULTRON AUDIO INTELLIGENCE","ULTRON SOUND INTELLIGENCE",
+    "ULTRON DOCUMENT INTELLIGENCE","ULTRON OCR","ULTRON TRANSLATOR","ULTRON TRANSLATE",
+    "ULTRON VOICE INTELLIGENCE","ULTRON VOICE MODE","ULTRON CREATOR","ULTRON CREATIVE STUDIO",
+    "ULTRON STUDIO","ULTRON 3D FORGE","ULTRON VIDEO FORGE","ULTRON AUDIO FORGE","ULTRON APP FORGE",
+    "ULTRON WEB FORGE","ULTRON CODE FORGE","ULTRON API FORGE","ULTRON DESIGN FORGE","ULTRON GAME FORGE",
+    "ULTRON SOFTWARE LAB","ULTRON CODEX","ULTRON BUILDER","ULTRON APP MANAGER","ULTRON WEBSITE",
+    "ULTRON TESTER","ULTRON TEST FORGE","ULTRON SELF-TESTING LAB","ULTRON DEBUGGER","ULTRON SANDBOX",
+    "ULTRON REVIEW","ULTRON CODE REVIEWER","ULTRON RELEASE","ULTRON DEPLOY FORGE","ULTRON DEVOPS",
+    "ULTRON VERSION CONTROL","ULTRON VERSION ROLLBACK","ULTRON PROJECT GENESIS","ULTRON PROJECT MANAGER",
+    "ULTRON FLOW","ULTRON TRIGGER","ULTRON QUEUE","ULTRON DELEGATE","ULTRON APPROVAL","ULTRON WATCHDOG",
+    "ULTRON RETRY","ULTRON REPORTER","ULTRON TASKS","ULTRON SCHEDULER","ULTRON REMINDERS",
+    "ULTRON NOTIFICATION CENTRE","ULTRON FILE INTELLIGENCE","ULTRON DOCUMENTS","ULTRON DOCUMENT VAULT",
+    "ULTRON DOCUMENT ARCHIVE","ULTRON PRESENTATION","ULTRON SPREADSHEET","ULTRON SEARCH","ULTRON TIMELINE",
+    "ULTRON COMMAND HISTORY","ULTRON EQUIPMENT DNA","ULTRON INDUSTRIAL INTELLIGENCE","ULTRON ENGINEER",
+    "ULTRON ENGINEERING","ULTRON MOTOR","ULTRON MOTOR IQ","ULTRON PUMP IQ","ULTRON POOL IQ",
+    "ULTRON ELECTRIC IQ","ULTRON PIPE IQ","ULTRON HVAC IQ","ULTRON LAUNDRY IQ","ULTRON KITCHEN IQ",
+    "ULTRON ENERGY IQ","ULTRON MAINTENANCE IQ","ULTRON CIRCUIT","ULTRON HYDRAULIC","ULTRON THERMAL",
+    "ULTRON STRUCTURE","ULTRON BLUEPRINT","ULTRON COMPONENT","ULTRON INSPECTOR","ULTRON REPAIR SIMULATOR",
+    "ULTRON PREDICTIVE MAINTENANCE","ULTRON BUILDING INTELLIGENCE","ULTRON WATER INTELLIGENCE",
+    "ULTRON INVENTORY","ULTRON SPARE PARTS INTELLIGENCE","ULTRON FINANCE","ULTRON FINCORE",
+    "ULTRON MEDIC","ULTRON HEALTHCORE","ULTRON LEGAL","ULTRON SCIENCE","ULTRON NAVIGATOR","ULTRON MAPS",
+    "ULTRON TRAVEL","ULTRON WEATHER","ULTRON PERSONAL ORGANIZER","ULTRON LIFECORE","ULTRON DAYCORE",
+    "ULTRON LEARNCORE","ULTRON WORKCORE","ULTRON VAULTCORE","ULTRON PERSONAL VAULT",
+    "ULTRON PERSONAL LEARNING ACADEMY","ULTRON LEARNING ASSISTANT","ULTRON SMART HOME","ULTRON HOME",
+    "ULTRON MOBILE","ULTRON DESKTOP","ULTRON GUARDIAN","ULTRON FAMILY GUARD","ULTRON SECURITY",
+    "ULTRON CYBER DEFENCE","ULTRON SENTINEL SECURITY","ULTRON ZERO TRUST","ULTRON ENCRYPT",
+    "ULTRON THREAT RADAR","ULTRON ACCESS MAP","ULTRON ACCESS GOVERNOR","ULTRON PRIVACY GUARD",
+    "ULTRON SAFE MODE","ULTRON FAILSAFE","ULTRON BLACKBOX","ULTRON WATCHTOWER","ULTRON AUDIT",
+    "ULTRON AUDITOR","ULTRON AUDIT TRAIL","ULTRON TELEMETRY","ULTRON DIAGNOSTICS","ULTRON SELF-DIAGNOSTICS",
+    "ULTRON SYSTEM HEALTH","ULTRON RECOVERY","ULTRON RESTORE","ULTRON BACKUP","ULTRON CORE BACKUP",
+    "ULTRON DISASTER RECOVERY","ULTRON INTEGRITY CHECK","ULTRON RESOURCE MANAGER","ULTRON RESOURCE WATCHDOG",
+    "ULTRON API WATCHDOG","ULTRON GOVERNANCE","ULTRON EVOLUTION LAB","ULTRON FINANCIAL INTELLIGENCE",
+    "ULTRON BUSINESS INTELLIGENCE","ULTRON GLOBAL RESEARCH","ULTRON DIGITAL TWIN SIMULATOR",
+    "ULTRON KNOWLEDGE ACADEMY","ULTRON PLUGIN SYSTEM","ULTRON MODEL CONTROL",
+    "ULTRON MULTIMODAL WORLD MODEL","ULTRON PERSONAL AI ECOSYSTEM",
+    "WEBSITE GENERATOR","MOBILE APP GENERATOR","CODE GENERATOR","CODE REPAIR ENGINE","UI DESIGN ENGINE",
+    "3D SCENE GENERATOR","VIDEO CREATOR","IMAGE EDITOR","DOCUMENT AUTOMATION","PRESENTATION BUILDER",
+    "DATABASE BUILDER","API INTEGRATION BUILDER","AUTOMATED TESTING","DEPLOYMENT MANAGER",
+    "LIVE SYSTEM MONITOR","ANOMALY DETECTION","LOGIN ALERTS","SESSION MANAGER","PERMISSION CONTROL",
+    "ENCRYPTED VAULT","SECURITY AUDITOR","TAMPER DETECTION","BACKUP VERIFICATION","DISASTER RECOVERY",
+    "PRIVACY CONTROL","ACTIVITY AUDIT LOG","EMERGENCY LOCKDOWN","SYSTEM SELF-REPAIR",
+    "LOCAL AI BRAIN","EDGE AI","OFFLINE INTELLIGENCE","PERSONAL AI MODEL","ROBOTICS CONTROL",
+    "SPATIAL AI","AUGMENTED REALITY","DIGITAL TWIN","REAL-TIME OBJECT TRACKING",
+    "MULTIMODAL WORLD MODEL","VOICE CLONING WITH CONSENT","PERSONAL AI AVATAR","SMART ENVIRONMENT CONTROL",
+    "CONTEXT AWARENESS","ADAPTIVE INTELLIGENCE","SELF-LEARNING","SELF-IMPROVEMENT","MULTI-BRAIN DEBATE",
+    "EXPERT COUNCIL","AUTONOMOUS REASONING","ROOT CAUSE ANALYSIS","UNCERTAINTY DETECTION",
+    "FACT VERIFICATION","KNOWLEDGE GAP DETECTION","PERSONALITY ENGINE","LONG-TERM GOAL TRACKING",
+    "PREDICTIVE DECISION MAKING","STRATEGIC PLANNING",
+    "AUTONOMOUS WORKFLOWS","TASK DELEGATION","MULTI-STEP EXECUTION","BACKGROUND AGENTS",
+    "AGENT COLLABORATION","SCHEDULED INTELLIGENCE","EVENT-DRIVEN AUTOMATION","CONDITIONAL ACTIONS",
+    "TASK PRIORITIZATION","AUTOMATIC RETRIES","FAILURE RECOVERY","HUMAN APPROVAL GATE",
+    "WORKFLOW BUILDER","AUTONOMOUS RESEARCH","DAILY INTELLIGENCE BRIEFING",
+    "PERSONAL ROUTINE ENGINE","SMART CALENDAR","EMAIL ASSISTANT","MEETING INTELLIGENCE",
+    "REMINDER INTELLIGENCE","PERSONAL GOAL TRACKER","HABIT TRACKER","TRAVEL PLANNER",
+    "EXPENSE TRACKER","PERSONAL KNOWLEDGE GRAPH","LIFE ADMINISTRATION","SMART NOTIFICATIONS",
+    "FOLLOW-UP MANAGER",
+    "ELECTRICAL DIAGNOSTICS","MOTOR FAULT ANALYSER","PUMP PERFORMANCE ANALYSER","CIRCUIT RECOGNITION",
+    "WIRING DIAGRAM READER","EQUIPMENT MANUAL LIBRARY","FAULT CODE DATABASE","MAINTENANCE PREDICTOR",
+    "PARTS IDENTIFIER","SPARE PARTS MATCHER","TECHNICAL REPORT GENERATOR","REPAIR PROCEDURE BUILDER",
+    "EQUIPMENT HISTORY"
+  ];
+
+  const toSlug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const ULTRON_REGISTRY = Object.freeze(
+    Object.fromEntries(RAW_CAPABILITIES.map(name => [toSlug(name), name]))
+  );
+
+  let activeModule = null;
+
+  function listUltronModules(filterText = "") {
+    const q = String(filterText || "").trim().toLowerCase();
+    return Object.entries(ULTRON_REGISTRY)
+      .filter(([id, name]) => !q || id.includes(q) || name.toLowerCase().includes(q))
+      .map(([id, name]) => ({ id, name }));
+  }
+
+  function selectUltronModule(moduleNameOrId) {
+    const key = toSlug(moduleNameOrId);
+    if (!ULTRON_REGISTRY[key]) {
+      if (typeof toast === "function") toast("Unknown ULTRON module: " + moduleNameOrId);
+      return null;
+    }
+    activeModule = { id: key, name: ULTRON_REGISTRY[key] };
+    if (typeof toast === "function") toast("Active module: " + activeModule.name);
+    return activeModule;
+  }
+
+  async function invokeUltronModule(moduleNameOrId, payload = {}) {
+    const mod = selectUltronModule(moduleNameOrId) || { id: toSlug(moduleNameOrId), name: String(moduleNameOrId) };
+    const origFetch = window.fetch.bind(window);
+    const body = {
+      action: payload.action || "chat",
+      module: mod.name,
+      message: payload.message || "",
+      image: payload.image || "",
+      mimeType: payload.mimeType || "image/jpeg",
+      screenContext: payload.screenContext || "",
+      history: payload.history || []
+    };
+    const res = await origFetch(typeof API === "string" ? API : "/.netlify/functions/ultron-ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Module call failed (" + res.status + ")");
+    return data;
+  }
+
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (activeModule && url.includes("ultron-ai") && init && typeof init.body === "string") {
+        const parsed = JSON.parse(init.body);
+        if (!parsed.module) {
+          parsed.module = activeModule.name;
+          init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+        }
+      }
+    } catch (_) {}
+    return nativeFetch(input, init);
+  };
+
+  window.ULTRON_REGISTRY = ULTRON_REGISTRY;
+  window.listUltronModules = listUltronModules;
+  window.selectUltronModule = selectUltronModule;
+  window.invokeUltronModule = invokeUltronModule;
+
+  const composer = document.querySelector(".composer");
+  if (composer && !document.getElementById("ultronModulePicker")) {
+    const bar = document.createElement("div");
+    bar.id = "ultronModulePicker";
+    bar.style.cssText = "display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap";
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Select ULTRON module");
+    select.style.cssText = "flex:1;min-width:180px;background:#071629;border:1px solid #3c9bc455;color:#dffaff;border-radius:8px;padding:6px 8px;font-size:11px";
+    const defaultOpt = document.createElement("option");
+    defaultOpt.value = "";
+    defaultOpt.textContent = "Default Core (No module override)";
+    select.appendChild(defaultOpt);
+    listUltronModules().forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", () => {
+      activeModule = select.value ? { id: select.value, name: ULTRON_REGISTRY[select.value] } : null;
+      if (typeof toast === "function") {
+        toast(activeModule ? "Module armed: " + activeModule.name : "Module override cleared");
+      }
+    });
+    bar.appendChild(select);
+    composer.parentNode.insertBefore(bar, composer);
+  }
 })();
 </script>
 </body>
