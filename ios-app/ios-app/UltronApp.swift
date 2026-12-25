@@ -1,7 +1,7 @@
 import SwiftUI
-import UIKit
-import ReplayKit
 import AVFoundation
+
+private let ULTRON_API = "https://ultron-vvp-app.8n6ybvj2ck.workers.dev/.netlify/functions/ultron-ai"
 
 @main
 struct UltronApp: App {
@@ -13,8 +13,21 @@ struct UltronApp: App {
     }
 }
 
+struct ChatLine: Identifiable {
+    let id = UUID()
+    let role: String
+    let text: String
+}
+
 struct ContentView: View {
+    @State private var message = ""
+    @State private var messages: [ChatLine] = [
+        ChatLine(role: "model", text: "System online. I am ULTRON VP. How can I help you?")
+    ]
+    @State private var history: [[String: String]] = []
+    @State private var isSending = false
     @State private var status = "SYSTEM ONLINE"
+    @State private var voiceEnabled = true
     @State private var synthesizer = AVSpeechSynthesizer()
 
     var body: some View {
@@ -22,91 +35,210 @@ struct ContentView: View {
             Color(red: 0.01, green: 0.03, blue: 0.09)
                 .ignoresSafeArea()
 
-            VStack(spacing: 24) {
-                Spacer()
+            VStack(spacing: 14) {
+                VStack(spacing: 8) {
+                    Image(systemName: "cpu")
+                        .font(.system(size: 48))
+                        .foregroundColor(.cyan)
+                        .shadow(color: .cyan, radius: 15)
 
-                Image(systemName: "cpu")
-                    .font(.system(size: 75))
-                    .foregroundColor(.cyan)
-                    .shadow(color: .cyan, radius: 20)
+                    Text("ULTRON VP")
+                        .font(.system(size: 30, weight: .bold))
+                        .tracking(4)
+                        .foregroundColor(.cyan)
 
-                Text("ULTRON VP")
-                    .font(.system(size: 34, weight: .bold))
-                    .tracking(4)
-                    .foregroundColor(.cyan)
+                    Text("YOUR PERSONAL AI ASSISTANT")
+                        .font(.system(size: 11, weight: .medium))
+                        .tracking(2)
+                        .foregroundColor(.white.opacity(0.7))
 
-                Text("YOUR PERSONAL AI ASSISTANT")
-                    .font(.system(size: 12, weight: .medium))
-                    .tracking(2)
-                    .foregroundColor(.white.opacity(0.7))
-
-                Text(status)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.green)
-                    .padding(.top, 10)
-
-                Spacer()
-
-                VStack(spacing: 16) {
-                    Button {
-                        speakTest()
-                    } label: {
-                        Label("TEST VOICE", systemImage: "speaker.wave.2.fill")
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.cyan.opacity(0.15))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(Color.cyan, lineWidth: 1)
-                            )
-                    }
-                    .foregroundColor(.cyan)
-
-                    BroadcastPicker()
-                        .frame(height: 55)
-                        .background(Color.blue.opacity(0.2))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-
-                    Text("Screen Broadcast")
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.6))
+                    Text(status)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(.green)
                 }
-                .padding(.horizontal, 28)
+                .padding(.top, 12)
 
-                Spacer()
+                Divider()
+                    .overlay(Color.cyan.opacity(0.4))
 
-                Text("ULTRON VP • iOS")
-                    .font(.caption2)
-                    .tracking(2)
-                    .foregroundColor(.white.opacity(0.4))
-                    .padding(.bottom, 20)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 14) {
+                            ForEach(messages) { item in
+                                HStack {
+                                    if item.role == "model" {
+                                        messageBubble(item, isAI: true)
+                                        Spacer(minLength: 35)
+                                    } else {
+                                        Spacer(minLength: 35)
+                                        messageBubble(item, isAI: false)
+                                    }
+                                }
+                                .id(item.id)
+                            }
+
+                            if isSending {
+                                HStack {
+                                    Text("ULTRON is thinking...")
+                                        .font(.caption)
+                                        .foregroundColor(.cyan)
+                                    Spacer()
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                    }
+                    .onChange(of: messages.count) { _ in
+                        if let last = messages.last {
+                            withAnimation {
+                                proxy.scrollTo(last.id, anchor: .bottom)
+                            }
+                        }
+                    }
+                }
+
+                HStack(spacing: 10) {
+                    Button {
+                        voiceEnabled.toggle()
+                        if !voiceEnabled {
+                            synthesizer.stopSpeaking(at: .immediate)
+                        }
+                    } label: {
+                        Image(systemName: voiceEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                            .foregroundColor(.cyan)
+                            .font(.system(size: 20))
+                    }
+
+                    TextField("Message ULTRON...", text: $message, axis: .vertical)
+                        .lineLimit(1...4)
+                        .padding(12)
+                        .background(Color.white.opacity(0.07))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .foregroundColor(.white)
+                        .disabled(isSending)
+
+                    Button {
+                        Task {
+                            await sendMessage()
+                        }
+                    } label: {
+                        Image(systemName: "paperplane.fill")
+                            .font(.system(size: 18))
+                            .foregroundColor(.black)
+                            .padding(13)
+                            .background(Color.cyan)
+                            .clipShape(Circle())
+                    }
+                    .disabled(isSending || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .opacity(isSending ? 0.5 : 1)
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
             }
-            .padding()
         }
     }
 
-    private func speakTest() {
-        let utterance = AVSpeechUtterance(
-            string: "System check complete. ULTRON VP is online. How can I help you?"
+    private func messageBubble(_ item: ChatLine, isAI: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(isAI ? "ULTRON VP" : "YOU")
+                .font(.system(size: 10, weight: .bold))
+                .tracking(1)
+                .foregroundColor(isAI ? .cyan : .white.opacity(0.6))
+
+            Text(item.text)
+                .font(.system(size: 15))
+                .foregroundColor(.white)
+                .textSelection(.enabled)
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(isAI ? Color.cyan.opacity(0.10) : Color.blue.opacity(0.20))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(isAI ? Color.cyan.opacity(0.5) : Color.blue.opacity(0.5), lineWidth: 1)
         )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    @MainActor
+    private func sendMessage() async {
+        let question = message.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !question.isEmpty else { return }
+
+        message = ""
+        messages.append(ChatLine(role: "user", text: question))
+        isSending = true
+        status = "CONNECTING TO AI..."
+
+        defer {
+            isSending = false
+        }
+
+        do {
+            guard let url = URL(string: ULTRON_API) else {
+                throw URLError(.badURL)
+            }
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.timeoutInterval = 60
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+            let body: [String: Any] = [
+                "action": "chat",
+                "message": question,
+                "history": history
+            ]
+
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw URLError(.badServerResponse)
+            }
+
+            guard (200...299).contains(httpResponse.statusCode) else {
+                let serverError = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+                let detail = serverError?["error"] as? String ?? "Server error \(httpResponse.statusCode)"
+                throw NSError(domain: "ULTRON", code: httpResponse.statusCode,
+                              userInfo: [NSLocalizedDescriptionKey: detail])
+            }
+
+            guard let result = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let reply = result["reply"] as? String else {
+                throw URLError(.cannotParseResponse)
+            }
+
+            messages.append(ChatLine(role: "model", text: reply))
+
+            history.append(["role": "user", "text": question])
+            history.append(["role": "model", "text": reply])
+
+            if history.count > 40 {
+                history.removeFirst(history.count - 40)
+            }
+
+            status = "SYSTEM ONLINE"
+
+            if voiceEnabled {
+                speak(reply)
+            }
+
+        } catch {
+            status = "CONNECTION ERROR"
+            messages.append(
+                ChatLine(role: "model", text: "I couldn't connect to my AI brain. \(error.localizedDescription)")
+            )
+        }
+    }
+
+    private func speak(_ text: String) {
+        let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = 0.48
         synthesizer.speak(utterance)
     }
-}
-
-struct BroadcastPicker: UIViewRepresentable {
-    func makeUIView(context: Context) -> RPSystemBroadcastPickerView {
-        let picker = RPSystemBroadcastPickerView(
-            frame: CGRect(x: 0, y: 0, width: 300, height: 55)
-        )
-        picker.preferredExtension = nil
-        picker.showsMicrophoneButton = true
-        return picker
-    }
-
-    func updateUIView(
-        _ uiView: RPSystemBroadcastPickerView,
-        context: Context
-    ) {}
 }
