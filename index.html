@@ -6,182 +6,151 @@
 <meta name="theme-color" content="#050914">
 <title>ULTRON VP — Beyond Imagination</title>
 <style>
-:root{--bg:#050914;--panel:#0a172b;--panel2:#0d2038;--line:#183d5c;--cyan:#43dcff;--blue:#398bff;--text:#e8f7ff;--muted:#82a5bf;--green:#48f3b0;--red:#ff7777}
+:root{--bg:#050914;--panel:#0b1628;--panel2:#101f35;--line:#203a59;--cyan:#39d9ff;--blue:#3288ff;--text:#e8f5ff;--muted:#8ca6c2;--green:#45e5a4;--red:#ff627b}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#102544,#050914 65%);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at top,#102442,#050914 65%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login{width:min(390px,100%);background:#0a172b;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 0 45px #168ac533;text-align:center}
-.logo{font-size:32px;font-weight:900;letter-spacing:5px;color:var(--cyan);text-shadow:0 0 22px #43dcff77}
-.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin:8px 0 25px}
-input,textarea,select{background:#061326;border:1px solid var(--line);border-radius:10px;color:white;padding:12px;width:100%;outline:none}
+#login{position:fixed;inset:0;z-index:50;background:#050914;display:grid;place-items:center;padding:20px}
+.loginbox{width:min(390px,100%);padding:30px;border:1px solid var(--line);border-radius:22px;background:#0b1628;box-shadow:0 0 50px #087bba22;text-align:center}
+.logo{font-size:30px;letter-spacing:4px;font-weight:900;color:var(--cyan);text-shadow:0 0 20px #28cfff66}
+.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin:9px 0 25px}
+input,textarea,select{background:#071222;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:13px;width:100%;outline:none}
 input:focus,textarea:focus{border-color:var(--cyan)}
-button{background:#103353;border:1px solid #28658e;color:white;padding:11px 14px;border-radius:10px}
-button:hover{border-color:var(--cyan);box-shadow:0 0 14px #43dcff33}
-.primary{background:linear-gradient(100deg,#087eaa,#2855b9);border:0}
-#loginMessage{color:var(--red);font-size:12px;margin-top:12px}
+.btn{background:linear-gradient(120deg,#087eb7,#2459d7);border:1px solid #4bbfff66;color:white;border-radius:11px;padding:12px 15px;font-weight:700}
+.btn.secondary{background:#11243b;border-color:var(--line)}
+.btn.danger{background:#401b2a;border-color:#8b3048}
+.btn:disabled{opacity:.5}
 #app{display:none;min-height:100vh}
-header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#061020ed;position:sticky;top:0;z-index:5}
-header .logo{font-size:20px}
-.status{font-size:10px;color:var(--green);letter-spacing:2px}
-.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 245px;gap:12px;padding:12px;max-width:1600px;margin:auto}
-.sidebar,.rightbar,.center{background:#08172a;border:1px solid var(--line);border-radius:15px;min-width:0}
-.sidebar{padding:12px;height:calc(100vh - 90px);position:sticky;top:77px;overflow:auto}
-.section-label{font-size:9px;letter-spacing:2px;color:var(--muted);padding:12px 8px 7px}
-.nav{width:100%;display:block;text-align:left;margin:3px 0;background:transparent;border-color:transparent;font-size:12px}
-.nav.active{background:#10314d;border-color:#28658e;color:var(--cyan)}
-.center{min-height:calc(100vh - 90px);padding:16px;display:flex;flex-direction:column}
-.page-title{font-size:13px;letter-spacing:2px;color:var(--cyan);margin-bottom:12px}
-.orb-wrap{height:180px;display:grid;place-items:center;flex-shrink:0}
-.orb{width:115px;height:115px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9f8ff,#1789d7 28%,#071b43 68%);box-shadow:0 0 30px #19b9ff88,0 0 75px #1768c455;animation:pulse 3s infinite}
-@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 50px #19b9ff}}
-#chat{flex:1;min-height:250px;max-height:calc(100vh - 390px);overflow:auto;padding:8px}
-.msg{max-width:90%;padding:12px 14px;border-radius:13px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
-.msg.user{margin-left:auto;background:#10375a;border:1px solid #24638e}
-.msg.ai{background:#0c2138;border:1px solid #1c4666}
-.msg.system{color:var(--muted);font-size:11px;text-align:center;margin:auto}
-.composer{display:flex;gap:8px;align-items:flex-end;padding-top:12px;border-top:1px solid var(--line)}
-.composer textarea{resize:vertical;min-height:46px;max-height:120px;flex:1}
-.composer button{min-width:48px}
-.tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.tools button{font-size:11px}
-.rightbar{padding:13px;height:fit-content}
-.metric{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}
-.metric span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
-.panel{background:#0a1b30;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.panel h3{font-size:12px;color:var(--cyan);letter-spacing:1px;margin:0 0 12px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #18344c;font-size:12px}
-.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted);font-size:11px}
-.list-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
-.list-item button{margin:5px 4px 0 0;font-size:10px}
-.file-label{display:inline-block;background:#103353;border:1px solid #28658e;padding:10px;border-radius:10px;font-size:11px;cursor:pointer}
-#fileInput{display:none}
-#voiceStatus{font-size:10px;color:var(--muted);padding:7px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#123653;border:1px solid var(--cyan);padding:10px 16px;border-radius:10px;z-index:20;font-size:12px;display:none}
-@media(max-width:950px){.layout{grid-template-columns:170px minmax(0,1fr)}.rightbar{display:none}}
-@media(max-width:650px){header{height:58px}.layout{display:block;padding:8px}.sidebar{height:auto;position:static;display:flex;overflow:auto;gap:5px;margin-bottom:8px;padding:7px}.sidebar .section-label{display:none}.nav{width:auto;white-space:nowrap;font-size:10px;padding:9px}.center{min-height:calc(100vh - 135px);padding:11px}.orb-wrap{height:130px}.orb{width:90px;height:90px}#chat{max-height:calc(100vh - 390px)}}
+header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#071222ee;position:sticky;top:0;z-index:10}
+.brand{font-weight:900;letter-spacing:2px;color:var(--cyan)}
+.online{font-size:10px;color:var(--green);letter-spacing:2px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{width:220px;padding:15px 12px;border-right:1px solid var(--line);background:#071222;flex-shrink:0}
+.nav{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#a9c0d9;border-radius:10px;padding:12px;margin:3px 0}
+.nav:hover,.nav.active{background:#112a43;border-color:#245477;color:var(--cyan)}
+main{flex:1;min-width:0;padding:20px;max-width:1200px;margin:auto;width:100%}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:21px;margin:5px 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:linear-gradient(145deg,#0d1c30,#091426);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+#chatbox{height:min(58vh,620px);overflow-y:auto;padding:12px;background:#06101e;border:1px solid var(--line);border-radius:15px}
+.msg{max-width:90%;padding:12px 14px;margin:10px 0;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.msg.user{margin-left:auto;background:#12375b;border:1px solid #28618e}
+.msg.ai{background:#102239;border:1px solid #214463}
+.msg img{max-width:100%;border-radius:12px;margin-top:10px}
+.composer{display:flex;gap:8px;margin-top:12px}
+.composer textarea{resize:vertical;min-height:48px;max-height:140px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tool{font-size:12px;padding:9px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{font-size:22px;color:var(--cyan);font-weight:800}
+.item{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0b192b}
+.item small{color:var(--muted)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:10px;color:var(--cyan)}
+#orb{width:115px;height:115px;border-radius:50%;margin:8px auto 16px;background:radial-gradient(circle at 35% 30%,#c4faff,#2699ff 35%,#071b44 70%);box-shadow:0 0 35px #16baff88,0 0 80px #1689ff33;animation:pulse 3s infinite}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 55px #16baffaa}}
+#status{color:var(--green);font-size:11px;letter-spacing:2px;text-align:center}
+#file{display:none}
+footer{color:#57738f;font-size:10px;text-align:center;padding:20px}
+@media(max-width:700px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+ .nav{white-space:nowrap;width:auto;flex-shrink:0;font-size:12px;padding:10px}
+ main{padding:12px}
+ header{height:58px}
+ #chatbox{height:55vh}
+}
 </style>
 </head>
 <body>
 
-<div id="loginScreen">
- <div class="login">
+<div id="login">
+ <div class="loginbox">
   <div class="logo">ULTRON VP</div>
-  <div class="sub">PERSONAL AI INTELLIGENCE SYSTEM</div>
-  <input id="pinInput" type="password" placeholder="ENTER ACCESS PIN" autocomplete="current-password">
-  <button class="primary" id="loginButton" style="width:100%;margin-top:12px">INITIALIZE ULTRON</button>
-  <div id="loginMessage"></div>
+  <div class="sub">PERSONAL AI SYSTEM</div>
+  <div id="orb"></div>
+  <input id="pin" type="password" placeholder="Enter access PIN" autocomplete="current-password">
+  <button class="btn" style="width:100%;margin-top:12px" id="loginBtn">INITIALIZE SYSTEM</button>
+  <p class="muted" id="loginStatus">SECURE AUTHENTICATION REQUIRED</p>
  </div>
 </div>
 
 <div id="app">
 <header>
- <div>
-  <div class="logo">ULTRON VP</div>
-  <div class="status">● SYSTEM ONLINE</div>
- </div>
- <button id="logoutButton">LOCK</button>
+ <div><div class="brand">ULTRON VP</div><div class="muted">YOUR PERSONAL AI ASSISTANT</div></div>
+ <div style="text-align:right"><div class="online">● SYSTEM ONLINE</div><button class="btn secondary tool" id="logoutBtn">LOGOUT</button></div>
 </header>
 
 <div class="layout">
- <aside class="sidebar">
-  <div class="section-label">INTELLIGENCE</div>
-  <button class="nav active" data-page="chat">◈ AI COMMAND</button>
-  <button class="nav" data-page="photo">▧ PHOTO INTELLIGENCE</button>
-  <button class="nav" data-page="image">✧ IMAGE STUDIO</button>
-  <button class="nav" data-page="document">▤ DOCUMENT STUDIO</button>
-  <button class="nav" data-page="archive">◷ CHAT ARCHIVE</button>
-  <div class="section-label">SYSTEM CONTROL</div>
-  <button class="nav" data-page="health">◉ SYSTEM HEALTH</button>
-  <button class="nav" data-page="modules">▦ MODULE EXPLORER</button>
-  <button class="nav" data-page="tasks">✓ TASK MANAGER</button>
-  <div class="section-label">SECURITY</div>
-  <button class="nav" id="aresButton">⬡ ARES SECURITY</button>
-  <button class="nav" id="newChat">＋ NEW SESSION</button>
-  <button class="nav" id="clearChat">⌫ CLEAR CURRENT</button>
- </aside>
+<aside>
+ <button class="nav active" data-page="chat">◈ AI COMMAND</button>
+ <button class="nav" data-action="photo">▣ PHOTO INTELLIGENCE</button>
+ <button class="nav" data-action="image">✧ IMAGE STUDIO</button>
+ <button class="nav" data-action="document">▤ DOCUMENT STUDIO</button>
+ <button class="nav" data-page="archive">◷ CHAT ARCHIVE</button>
+ <button class="nav" data-page="health">⌁ SYSTEM HEALTH</button>
+ <button class="nav" data-page="modules">▦ MODULE EXPLORER</button>
+ <button class="nav" data-page="tasks">☷ TASK MANAGER</button>
+ <button class="nav" data-action="ares">⬡ ARES SECURITY</button>
+ <button class="nav" data-action="new">＋ NEW SESSION</button>
+</aside>
 
- <main class="center">
-  <div id="chatPage">
-   <div class="page-title" id="pageTitle">ULTRON AI COMMAND</div>
-   <div class="orb-wrap"><div class="orb"></div></div>
-   <div id="chat"></div>
-   <div id="voiceStatus">VOICE SYSTEM READY</div>
-   <div class="composer">
-    <textarea id="messageInput" placeholder="Talk to ULTRON..."></textarea>
-    <button class="primary" id="sendButton">➤</button>
-   </div>
-   <div class="tools">
-    <label class="file-label" for="fileInput">＋ ATTACH FILE</label>
-    <input type="file" id="fileInput" accept="image/*,.txt,.md,.csv,.json,.log">
-    <button id="voiceButton">🎙 VOICE</button>
-    <button id="stopVoice">■ STOP VOICE</button>
-   </div>
-  </div>
+<main>
+<section id="page-chat" class="page active">
+ <div class="card" style="text-align:center">
+  <div id="orb"></div>
+  <h2>ULTRON COMMAND CENTER</h2>
+  <div id="status">READY FOR COMMAND</div>
+ </div>
+ <div id="chatbox"></div>
+ <div class="composer">
+  <textarea id="message" placeholder="Talk to ULTRON..." rows="2"></textarea>
+  <button class="btn" id="sendBtn">SEND</button>
+ </div>
+ <div class="tools">
+  <button class="btn secondary tool" id="micBtn">🎙 Voice Input</button>
+  <button class="btn secondary tool" id="voiceBtn">🔊 Voice ON</button>
+  <button class="btn secondary tool" id="attachBtn">＋ Attach File</button>
+  <button class="btn secondary tool" id="clearBtn">Clear Chat</button>
+  <input id="file" type="file" accept="image/*,.txt,.md,.csv,.json,.log,.pdf">
+ </div>
+ <p class="muted">ULTRON uses your configured Gemini API connection. Verify important information independently.</p>
+</section>
 
-  <div id="healthPage" class="hidden">
-   <div class="page-title">LIVE SYSTEM HEALTH</div>
-   <div class="panel">
-    <h3>SYSTEM DIAGNOSTICS</h3>
-    <div id="healthResult">Waiting for diagnostics...</div>
-    <button class="primary" id="refreshHealth">↻ REFRESH DIAGNOSTICS</button>
-   </div>
-   <div class="panel"><h3>AI ENGINE MONITOR</h3><div id="engineResult"></div></div>
-   <div class="panel"><h3>MEMORY MONITOR</h3><div id="memoryResult"></div></div>
-  </div>
+<section id="page-archive" class="page">
+ <h2>CHAT ARCHIVE</h2><p class="muted">Your saved conversations on this device.</p>
+ <div id="archiveList"></div>
+</section>
 
-  <div id="modulesPage" class="hidden">
-   <div class="page-title">MODULE EXPLORER</div>
-   <div class="panel">
-    <h3>REGISTERED INTELLIGENCE MODULES</h3>
-    <input id="moduleSearch" placeholder="Search modules...">
-    <select id="moduleCategory" style="margin-top:8px"><option value="">ALL CATEGORIES</option></select>
-    <div id="moduleCount" class="muted" style="margin:10px 0"></div>
-    <div id="moduleList">Loading modules...</div>
-   </div>
-  </div>
+<section id="page-health" class="page">
+ <h2>SYSTEM DIAGNOSTICS</h2><p class="muted">Configuration and provider connectivity checks.</p>
+ <button class="btn" id="healthBtn">RUN DIAGNOSTICS</button>
+ <div id="healthResults" class="card">Awaiting diagnostic scan.</div>
+</section>
 
-  <div id="tasksPage" class="hidden">
-   <div class="page-title">TASK MANAGER</div>
-   <div class="panel">
-    <h3>CREATE TASK</h3>
-    <input id="taskTitle" placeholder="Task title">
-    <input id="taskDetails" placeholder="Task details" style="margin-top:8px">
-    <button class="primary" id="addTask" style="margin-top:8px">＋ ADD TASK</button>
-   </div>
-   <div class="panel">
-    <h3>TASK QUEUE</h3>
-    <div class="muted">Tasks are stored in your ULTRON queue. Automatic execution is not enabled by this task manager.</div>
-    <div id="taskList" style="margin-top:10px">Loading tasks...</div>
-   </div>
-  </div>
+<section id="page-modules" class="page">
+ <h2>MODULE EXPLORER</h2><p class="muted">Available, partial and planned capabilities.</p>
+ <input id="moduleSearch" placeholder="Search modules...">
+ <div id="moduleResults"></div>
+</section>
 
-  <div id="archivePage" class="hidden">
-   <div class="page-title">CHAT ARCHIVE</div>
-   <div id="archiveList"></div>
-  </div>
- </main>
-
- <aside class="rightbar">
-  <div class="page-title">SYSTEM OVERVIEW</div>
-  <div class="metric"><span>CONNECTION</span><b class="good" id="connectionStatus">CONNECTED</b></div>
-  <div class="metric"><span>AI ENGINE</span><b id="aiStatus">GEMINI CONFIGURED</b></div>
-  <div class="metric"><span>MEMORY ENTRIES</span><b id="memoryCount">—</b></div>
-  <div class="metric"><span>KNOWLEDGE ENTRIES</span><b id="knowledgeCount">—</b></div>
-  <div class="metric"><span>REGISTERED MODULES</span><b id="moduleTotal">—</b></div>
-  <div class="metric"><span>SESSION</span><b class="good">AUTHENTICATED</b></div>
-  <div class="muted" style="margin-top:15px">ULTRON VP CONTROL INTERFACE</div>
-  <a href="/ares.html" style="color:var(--cyan);font-size:12px;display:block;margin-top:15px">OPEN ARES SECURITY →</a>
- </aside>
+<section id="page-tasks" class="page">
+ <h2>TASK MANAGER</h2><p class="muted">Manage your saved tasks. This is a task list, not an autonomous background scheduler.</p>
+ <div class="composer">
+  <input id="taskInput" placeholder="Enter a task...">
+  <button class="btn" id="addTaskBtn">ADD</button>
+ </div>
+ <div id="taskList"></div>
+</section>
+</main>
 </div>
+<footer>ULTRON VP · PERSONAL AI INTERFACE</footer>
 </div>
-<div id="toast"></div>
 
 <script>
-"use strict";
-
 const API="/.netlify/functions/ultron-ai";
 const LOGIN_API="/api/auth/login";
 const LOGOUT_API="/api/auth/logout";
@@ -189,189 +158,218 @@ const SESSION_KEY="ultron_vp_session";
 const EXPIRY_KEY="ultron_vp_session_expiry";
 const STORAGE_KEY="ultron_vp_archive_v3";
 
-let sessionToken=sessionStorage.getItem(SESSION_KEY)||"";
+let token=localStorage.getItem(SESSION_KEY)||"";
 let history=[];
-let archive=loadArchive();
-let currentPage="chat";
-let selectedFile=null;
-let recognition=null;
+let sessionId=Date.now();
 let voiceEnabled=true;
-let busy=false;
+let recognition=null;
 
 const $=id=>document.getElementById(id);
 
-function toast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- setTimeout(()=>el.style.display="none",2600);
+function authHeaders(){
+ return {"Content-Type":"application/json","Authorization":"Bearer "+token};
 }
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function loadArchive(){
- try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}
-}
-
-function saveArchive(){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(archive.slice(0,30)));
-}
-
-function saveSession(){
- sessionStorage.setItem(SESSION_KEY,sessionToken);
- sessionStorage.setItem(EXPIRY_KEY,String(Date.now()+43200000));
-}
-
-function clearSession(){
- sessionToken="";
- sessionStorage.removeItem(SESSION_KEY);
- sessionStorage.removeItem(EXPIRY_KEY);
-}
-
-async function request(path,options={}){
- const headers={...(options.headers||{}),"Authorization":"Bearer "+sessionToken};
- if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
- const response=await fetch(path,{...options,headers});
- const data=await response.json().catch(()=>({}));
- if(response.status===401){
-  logoutLocal();
+async function request(url,options={}){
+ options.headers={...(options.headers||{}),"Authorization":"Bearer "+token};
+ const r=await fetch(url,options);
+ if(r.status===401){
+  logout();
   throw new Error("Session expired. Please log in again.");
  }
- if(!response.ok)throw new Error(data.error||"Request failed: "+response.status);
+ const data=await r.json();
+ if(!r.ok)throw new Error(data.error||"Request failed");
  return data;
 }
-
+function showApp(){
+ $("login").style.display="none";
+ $("app").style.display="block";
+ showPage("chat");
+ if(!history.length)addMessage("ai","ULTRON VP online. Systems initialized. How can I assist you?");
+}
+function logout(){
+ localStorage.removeItem(SESSION_KEY);
+ localStorage.removeItem(EXPIRY_KEY);
+ token="";
+ $("app").style.display="none";
+ $("login").style.display="grid";
+ $("pin").value="";
+}
 async function login(){
- const pin=$("pinInput").value;
- if(!pin){$("loginMessage").textContent="Enter your access PIN.";return}
- $("loginButton").disabled=true;
- $("loginMessage").textContent="Authenticating...";
+ const pin=$("pin").value.trim();
+ if(!pin){$("loginStatus").textContent="ENTER YOUR ACCESS PIN";return;}
+ $("loginBtn").disabled=true;
+ $("loginStatus").textContent="AUTHENTICATING...";
  try{
-  const response=await fetch(LOGIN_API,{
+  const r=await fetch(LOGIN_API,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({pin})
   });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Login failed");
-  sessionToken=data.token||data.sessionToken||data.session||"";
-  if(!sessionToken)throw new Error("Server did not return a session token.");
-  saveSession();
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"Login failed");
+  token=d.token;
+  localStorage.setItem(SESSION_KEY,token);
+  localStorage.setItem(EXPIRY_KEY,String(Date.now()+43200000));
   showApp();
- }catch(error){
-  $("loginMessage").textContent=error.message;
- }finally{$("loginButton").disabled=false}
+ }catch(e){$("loginStatus").textContent=e.message;}
+ finally{$("loginBtn").disabled=false;}
 }
+$("loginBtn").onclick=login;
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("logoutBtn").onclick=async()=>{
+ try{await request(LOGOUT_API,{method:"POST"});}catch{}
+ logout();
+};
 
-function showApp(){
- $("loginScreen").style.display="none";
- $("app").style.display="block";
- if(!history.length){
-  addMessage("system","ULTRON VP initialized. Intelligence systems ready.");
- }
- loadHealth().catch(()=>{});
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+ const page=$("page-"+name);
+ if(page)page.classList.add("active");
+ const nav=document.querySelector('[data-page="'+name+'"]');
+ if(nav)nav.classList.add("active");
+ if(name==="archive")renderArchive();
+ if(name==="health")loadHealth();
+ if(name==="modules")loadModules();
+ if(name==="tasks")loadTasks();
 }
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
 
-async function logoutLocal(){
- clearSession();
- $("app").style.display="none";
- $("loginScreen").style.display="grid";
- $("pinInput").value="";
- $("loginMessage").textContent="Session locked.";
-}
-
-async function logout(){
- try{await request(LOGOUT_API,{method:"POST",body:"{}"})}catch{}
- logoutLocal();
-}
-
-function addMessage(role,text){
- const chat=$("chat");
- const el=document.createElement("div");
- el.className="msg "+role;
- el.textContent=text;
- chat.appendChild(el);
- chat.scrollTop=chat.scrollHeight;
- if(role==="user"||role==="ai"){
-  history.push({role,text});
-  history=history.slice(-60);
-  saveCurrent();
- }
-}
-
-function saveCurrent(){
- if(!history.length)return;
- const item={id:Date.now(),updated:Date.now(),messages:history.slice(-40)};
- archive=archive.filter(x=>x.id!==item.id);
- archive.unshift(item);
- archive=archive.slice(0,30);
- saveArchive();
-}
-
-function setBusy(value){
- busy=value;
- $("sendButton").disabled=value;
- $("sendButton").textContent=value?"…":"➤";
-}
-
-async function sendMessage(text,action="chat",file=null){
- if(busy)return;
- text=(text||"").trim();
- if(!text&&!file){toast("Enter a message first.");return}
- setBusy(true);
- addMessage("user",text||("["+action+"]"));
- const payload={
-  action,
-  message:text,
-  history:history.slice(-16).map(m=>({role:m.role==="ai"?"assistant":m.role,content:m.text}))
+document.querySelectorAll("[data-action]").forEach(b=>{
+ b.onclick=()=>{
+  const action=b.dataset.action;
+  if(action==="photo")selectFile("vision");
+  if(action==="image")selectFile("image");
+  if(action==="document")selectFile("document");
+  if(action==="new")newSession();
+  if(action==="ares")aresVerify();
  };
- if(file){
-  payload.image=file.data;
-  payload.mimeType=file.mimeType;
+});
+
+function addMessage(role,text,imageUrl){
+ const box=$("chatbox");
+ const el=document.createElement("div");
+ el.className="msg "+(role==="user"?"user":"ai");
+ el.textContent=text||"";
+ if(imageUrl){
+  const img=document.createElement("img");
+  img.src=imageUrl;
+  img.alt="ULTRON generated image";
+  el.appendChild(document.createElement("br"));
+  el.appendChild(img);
  }
+ box.appendChild(el);
+ box.scrollTop=box.scrollHeight;
+ history.push({role:role==="user"?"user":"assistant",content:text||""});
+ saveCurrent();
+}
+function saveCurrent(){
+ let archive=[];
+ try{archive=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{}
+ let existing=archive.find(x=>x.id===sessionId);
+ const entry={
+  id:sessionId,
+  updatedAt:new Date().toISOString(),
+  messages:history
+ };
+ if(existing)Object.assign(existing,entry);
+ else archive.unshift(entry);
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(archive.slice(0,60)));
+}
+function newSession(){
+ history=[];
+ sessionId=Date.now();
+ $("chatbox").innerHTML="";
+ addMessage("ai","New ULTRON session initialized.");
+ showPage("chat");
+}
+function clearChat(){
+ if(!confirm("Clear this conversation?"))return;
+ history=[];
+ $("chatbox").innerHTML="";
+ sessionId=Date.now();
+ addMessage("ai","Conversation cleared. Ready for a new command.");
+}
+$("clearBtn").onclick=clearChat;
+
+async function sendMessage(){
+ const message=$("message").value.trim();
+ if(!message)return;
+ $("message").value="";
+ addMessage("user",message);
+ $("sendBtn").disabled=true;
+ $("status").textContent="ULTRON IS THINKING...";
  try{
   const data=await request(API,{
    method:"POST",
-   body:JSON.stringify(payload)
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    action:"chat",
+    message,
+    history:history.slice(-21).map(x=>({
+     role:x.role,
+     content:x.content
+    }))
+   })
   });
-  const reply=data.reply||data.text||data.message||"ULTRON returned an empty response.";
-  addMessage("ai",reply);
-  if(data.imageUrl){
-   const link=document.createElement("a");
-   link.href=data.imageUrl;
-   link.target="_blank";
-   link.textContent="Open generated image";
-   link.style.color="var(--cyan)";
-   $("chat").appendChild(link);
-  }
-  if(voiceEnabled)speak(reply);
- }catch(error){
-  addMessage("ai","System error: "+error.message);
- }finally{
-  setBusy(false);
-  selectedFile=null;
-  $("fileInput").value="";
- }
+  addMessage("ai",data.reply||"No response received.");
+  $("status").textContent="READY · "+(data.selectedEngine||"AI");
+  speak(data.reply||"");
+ }catch(e){
+  addMessage("ai","System error: "+e.message);
+  $("status").textContent="SYSTEM WARNING";
+ }finally{$("sendBtn").disabled=false;}
 }
+$("sendBtn").onclick=sendMessage;
+$("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
 
 function speak(text){
- if(!("speechSynthesis" in window))return;
+ if(!voiceEnabled||!window.speechSynthesis||!text)return;
  speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="en-US";
- utterance.rate=.96;
- utterance.pitch=1.04;
- speechSynthesis.speak(utterance);
+ const u=new SpeechSynthesisUtterance(text.slice(0,4000));
+ u.lang="en-US";
+ u.rate=.96;
+ u.pitch=1.04;
+ speechSynthesis.speak(u);
 }
+$("voiceBtn").onclick=()=>{
+ voiceEnabled=!voiceEnabled;
+ $("voiceBtn").textContent=voiceEnabled?"🔊 Voice ON":"🔇 Voice OFF";
+ if(!voiceEnabled&&window.speechSynthesis)speechSynthesis.cancel();
+};
 
-function stopSpeaking(){
- if("speechSynthesis" in window)speechSynthesis.cancel();
+$("micBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice recognition is not supported in this browser.");return;}
+ if(recognition){recognition.stop();recognition=null;return;}
+ recognition=new SR();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.onresult=e=>{
+  $("message").value=e.results[0][0].transcript;
+  recognition=null;
+ };
+ recognition.onerror=()=>{recognition=null;};
+ recognition.onend=()=>{recognition=null;};
+ recognition.start();
+};
+
+function selectFile(action){
+ $("file").dataset.action=action;
+ $("file").click();
 }
+$("attachBtn").onclick=()=>selectFile("auto");
 
+function bytesToText(base64){
+ const binary=atob(base64);
+ const bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return new TextDecoder().decode(bytes);
+}
 function fileToBase64(file){
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -380,226 +378,205 @@ function fileToBase64(file){
   reader.readAsDataURL(file);
  });
 }
-
-async function handleFile(file){
+$("file").onchange=async e=>{
+ const file=e.target.files[0];
  if(!file)return;
- if(file.size>4*1024*1024){toast("File must be under 4 MB.");return}
- const isImage=file.type.startsWith("image/");
- const supportedText=/\.(txt|md|csv|json|log)$/i.test(file.name);
- if(!isImage&&!supportedText){
-  toast("Supported: images, TXT, MD, CSV, JSON and LOG.");
-  return;
+ const requested=$("file").dataset.action||"auto";
+ $("file").value="";
+ if(file.size>7*1024*1024){alert("Maximum file size is 7 MB.");return;}
+ let action=requested;
+ if(action==="auto"){
+  action=file.type.startsWith("image/")?"vision":"document";
  }
  try{
-  const data=await fileToBase64(file);
-  selectedFile={data,mimeType:file.type||"text/plain",name:file.name};
-  if(isImage){
-   await sendMessage("Analyze this image: "+file.name,"vision",selectedFile);
+  addMessage("user","Uploaded: "+file.name);
+  $("status").textContent="ANALYZING FILE...";
+  let payload={action,message:"Analyze this uploaded file: "+file.name};
+  if(action==="vision"||action==="image"){
+   if(!file.type.startsWith("image/"))throw new Error("Please select an image file.");
+   payload.image=await fileToBase64(file);
+   payload.mimeType=file.type;
+   payload.message=action==="image"
+    ?"Recreate and improve this image while preserving its main subject."
+    :"Analyze this image carefully. Describe what is visible.";
   }else{
-   const content=atob(data);
-   await sendMessage("Please analyze this document:\n"+content,"document");
+   if(file.type==="application/pdf")throw new Error("PDF text extraction is not enabled in this version. Upload a TXT, MD, CSV, JSON or LOG file.");
+   const allowed=["text/plain","text/markdown","text/csv","application/json",""];
+   if(!allowed.includes(file.type)&&!/\.(txt|md|csv|json|log)$/i.test(file.name)){
+    throw new Error("Supported documents: TXT, MD, CSV, JSON and LOG.");
+   }
+   const content=await file.text();
+   payload.documentText=content.slice(0,18000);
+   payload.message="Analyze this document.";
   }
- }catch(error){toast("Could not read file: "+error.message)}
-}
+  const data=await request(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+  addMessage("ai",data.reply||"Analysis completed.",data.imageUrl||data.image||null);
+  $("status").textContent="FILE PROCESSING COMPLETE";
+ }catch(err){
+  addMessage("ai","File error: "+err.message);
+  $("status").textContent="FILE PROCESSING ERROR";
+ }
+};
 
-function showPage(page){
- currentPage=page;
- ["chat","health","modules","tasks","archive"].forEach(name=>{
-  $(name+"Page").classList.toggle("hidden",name!==page);
+function renderArchive(){
+ let list=[];
+ try{list=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{}
+ const root=$("archiveList");
+ root.innerHTML="";
+ if(!list.length){root.textContent="No archived conversations yet.";return;}
+ list.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const title=item.messages?.find(x=>x.role==="user")?.content||"Conversation";
+  const h=document.createElement("strong");
+  h.textContent=title.slice(0,90);
+  const small=document.createElement("small");
+  small.textContent=new Date(item.updatedAt).toLocaleString();
+  const btn=document.createElement("button");
+  btn.className="btn secondary tool";
+  btn.textContent="OPEN";
+  btn.onclick=()=>{
+   history=item.messages||[];
+   sessionId=item.id;
+   $("chatbox").innerHTML="";
+   history.forEach(m=>{
+    const el=document.createElement("div");
+    el.className="msg "+(m.role==="user"?"user":"ai");
+    el.textContent=m.content||"";
+    $("chatbox").appendChild(el);
+   });
+   showPage("chat");
+  };
+  const del=document.createElement("button");
+  del.className="btn danger tool";
+  del.textContent="DELETE";
+  del.onclick=()=>{
+   if(!confirm("Delete this archived conversation?"))return;
+   const next=list.filter(x=>x.id!==item.id);
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+   renderArchive();
+  };
+  div.append(h,document.createElement("br"),small,document.createElement("br"),btn,del);
+  root.appendChild(div);
  });
- document.querySelectorAll(".nav[data-page]").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===page);
- });
- if(page==="health")loadHealth();
- if(page==="modules")loadModules();
- if(page==="tasks")loadTasks();
- if(page==="archive")renderArchive();
 }
 
 async function loadHealth(){
+ $("healthResults").textContent="Checking system...";
  try{
-  const data=await request("/api/health");
-  $("healthResult").innerHTML=
-   '<div class="row"><b>OVERALL STATUS</b><b class="'+(data.overallStatus==="OPERATIONAL"?"good":"bad")+'">'+escapeHTML(data.overallStatus)+'</b></div>'+
-   (data.checks||[]).map(item=>
-    '<div class="row"><span>'+escapeHTML(item.name)+'</span><b>'+escapeHTML(item.status)+'</b></div>'
-   ).join("")+
-   '<p class="muted">Last diagnostic: '+escapeHTML(data.diagnosticTime||"Not supplied")+'</p>';
-
-  $("engineResult").innerHTML=
-   '<div class="row"><span>Gemini</span><b>'+escapeHTML(data.engines?.gemini||"Unknown")+'</b></div>'+
-   '<div class="row"><span>GPT</span><b>'+escapeHTML(data.engines?.gpt||"Unknown")+'</b></div>';
-
-  $("memoryResult").innerHTML=
-   '<div class="row"><span>Personal memories</span><b>'+Number(data.memoryCount||0)+'</b></div>'+
-   '<div class="row"><span>Knowledge entries</span><b>'+Number(data.knowledgeCount||0)+'</b></div>'+
-   '<div class="row"><span>Registered modules</span><b>'+Number(data.moduleCount||0)+'</b></div>';
-
-  $("memoryCount").textContent=Number(data.memoryCount||0);
-  $("knowledgeCount").textContent=Number(data.knowledgeCount||0);
-  $("moduleTotal").textContent=Number(data.moduleCount||0);
-  $("aiStatus").textContent=data.engines?.gemini||"UNKNOWN";
- }catch(error){
-  $("healthResult").textContent=error.message;
- }
+  const d=await request("/api/health");
+  $("healthResults").innerHTML="";
+  const heading=document.createElement("h3");
+  heading.textContent="SYSTEM STATUS: "+d.overallStatus;
+  $("healthResults").appendChild(heading);
+  (d.checks||[]).forEach(c=>{
+   const row=document.createElement("div");
+   row.className="item";
+   row.textContent=c.name+" — "+c.status;
+   $("healthResults").appendChild(row);
+  });
+  (d.notes||[]).forEach(n=>{
+   const p=document.createElement("p");
+   p.className="muted";
+   p.textContent=n;
+   $("healthResults").appendChild(p);
+  });
+ }catch(e){$("healthResults").textContent=e.message;}
 }
+$("healthBtn").onclick=loadHealth;
 
 async function loadModules(){
- $("moduleList").textContent="Loading modules...";
+ $("moduleResults").textContent="Loading modules...";
  try{
-  const params=new URLSearchParams();
-  const search=$("moduleSearch").value.trim();
-  const category=$("moduleCategory").value;
-  if(search)params.set("search",search);
-  if(category)params.set("category",category);
-  const data=await request("/api/modules?"+params.toString());
-
-  const select=$("moduleCategory");
-  if(select.options.length===1){
-   (data.categories||[]).forEach(name=>{
-    const option=document.createElement("option");
-    option.value=name;option.textContent=name;select.appendChild(option);
-   });
-  }
-
-  $("moduleCount").textContent="Showing "+data.modules.length+" of "+data.moduleCount+" registered modules.";
-  $("moduleList").innerHTML=(data.modules||[]).map(module=>
-   '<div class="row"><span>'+escapeHTML(module.name)+'<br><small class="muted">'+escapeHTML(module.category)+'</small></span><b class="'+(module.status==="PLANNED"?"muted":"good")+'">'+escapeHTML(module.status)+'</b></div>'
-  ).join("")||"No matching modules.";
- }catch(error){$("moduleList").textContent=error.message}
+  const q=encodeURIComponent($("moduleSearch").value||"");
+  const d=await request("/api/modules?q="+q);
+  $("moduleResults").innerHTML="";
+  (d.modules||[]).forEach(m=>{
+   const div=document.createElement("div");
+   div.className="item";
+   const name=document.createElement("strong");
+   name.textContent=m.name;
+   const info=document.createElement("div");
+   info.className="muted";
+   info.textContent=m.category+" · "+m.status;
+   div.append(name,info);
+   $("moduleResults").appendChild(div);
+  });
+  if(!d.modules?.length)$("moduleResults").textContent="No matching modules.";
+ }catch(e){$("moduleResults").textContent=e.message;}
 }
-
-let moduleTimer;
-$("moduleSearch").addEventListener("input",()=>{
- clearTimeout(moduleTimer);
- moduleTimer=setTimeout(loadModules,350);
-});
-$("moduleCategory").addEventListener("change",loadModules);
+$("moduleSearch").oninput=loadModules;
 
 async function loadTasks(){
  $("taskList").textContent="Loading tasks...";
  try{
-  const data=await request("/api/tasks");
-  if(!data.tasks?.length){$("taskList").textContent="No tasks yet.";return}
-  $("taskList").innerHTML=data.tasks.map(task=>
-   '<div class="list-item"><b>'+escapeHTML(task.title)+'</b>'+
-   '<div class="muted">'+escapeHTML(task.details||"No details")+'</div>'+
-   '<div class="muted">STATUS: '+escapeHTML(task.status)+'</div>'+
-   (task.status!=="COMPLETED"?'<button data-done="'+escapeHTML(task.id)+'">COMPLETE</button>':"")+
-   '<button data-remove="'+escapeHTML(task.id)+'">DELETE</button></div>'
-  ).join("");
-
-  $("taskList").querySelectorAll("[data-done]").forEach(button=>{
-   button.onclick=()=>taskAction("complete",button.dataset.done);
+  const d=await request("/api/tasks");
+  $("taskList").innerHTML="";
+  (d.tasks||[]).forEach(t=>{
+   const div=document.createElement("div");
+   div.className="item";
+   const label=document.createElement("span");
+   label.textContent=(t.done?"✓ ":"○ ")+t.title;
+   label.style.textDecoration=t.done?"line-through":"none";
+   const done=document.createElement("button");
+   done.className="btn secondary tool";
+   done.textContent=t.done?"UNDO":"DONE";
+   done.onclick=()=>taskAction("complete",t.id);
+   const del=document.createElement("button");
+   del.className="btn danger tool";
+   del.textContent="DELETE";
+   del.onclick=()=>taskAction("delete",t.id);
+   div.append(label,document.createElement("br"),done,del);
+   $("taskList").appendChild(div);
   });
-  $("taskList").querySelectorAll("[data-remove]").forEach(button=>{
-   button.onclick=()=>taskAction("delete",button.dataset.remove);
-  });
- }catch(error){$("taskList").textContent=error.message}
+  if(!d.tasks?.length)$("taskList").textContent="No tasks yet.";
+ }catch(e){$("taskList").textContent=e.message;}
 }
-
 async function taskAction(action,id){
  try{
-  await request("/api/tasks",{method:"POST",body:JSON.stringify({action,id})});
+  await request("/api/tasks",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action,id})
+  });
   loadTasks();
- }catch(error){toast(error.message)}
+ }catch(e){alert(e.message);}
 }
-
-async function addTask(){
- const title=$("taskTitle").value.trim();
- const details=$("taskDetails").value.trim();
- if(!title){toast("Enter a task title.");return}
+$("addTaskBtn").onclick=async()=>{
+ const title=$("taskInput").value.trim();
+ if(!title)return;
  try{
-  await request("/api/tasks",{method:"POST",body:JSON.stringify({title,details})});
-  $("taskTitle").value="";
-  $("taskDetails").value="";
-  toast("Task added.");
+  await request("/api/tasks",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"add",title})
+  });
+  $("taskInput").value="";
   loadTasks();
- }catch(error){toast(error.message)}
+ }catch(e){alert(e.message);}
+};
+
+async function aresVerify(){
+ const pin=prompt("Enter your ARES security PIN:");
+ if(pin===null)return;
+ try{
+  const d=await request("/api/ares/verify",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({pin})
+  });
+  alert(d.message||"ARES verified.");
+ }catch(e){alert("ARES verification failed: "+e.message);}
 }
 
-function renderArchive(){
- $("archiveList").innerHTML=archive.map(item=>
-  '<div class="panel"><b>Session '+new Date(item.updated).toLocaleString()+'</b>'+
-  '<div class="muted">'+(item.messages||[]).length+' messages</div>'+
-  '<button data-open="'+item.id+'">OPEN SESSION</button>'+
-  '<button data-delete="'+item.id+'">DELETE</button></div>'
- ).join("")||"No archived conversations.";
-
- $("archiveList").querySelectorAll("[data-open]").forEach(button=>{
-  button.onclick=()=>{
-   const item=archive.find(x=>String(x.id)===button.dataset.open);
-   if(!item)return;
-   history=(item.messages||[]).slice();
-   $("chat").innerHTML="";
-   history.forEach(m=>{
-    const el=document.createElement("div");
-    el.className="msg "+m.role;
-    el.textContent=m.text;
-    $("chat").appendChild(el);
-   });
-   showPage("chat");
-  };
- });
- $("archiveList").querySelectorAll("[data-delete]").forEach(button=>{
-  button.onclick=()=>{
-   archive=archive.filter(x=>String(x.id)!==button.dataset.delete);
-   saveArchive();renderArchive();
-  };
- });
-}
-
-$("loginButton").onclick=login;
-$("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
-$("logoutButton").onclick=logout;
-$("sendButton").onclick=()=>{const text=$("messageInput").value;$("messageInput").value="";sendMessage(text)};
-$("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("sendButton").click()}
-});
-$("fileInput").onchange=e=>handleFile(e.target.files[0]);
-$("refreshHealth").onclick=loadHealth;
-$("addTask").onclick=addTask;
-$("stopVoice").onclick=stopSpeaking;
-
-$("voiceButton").onclick=()=>{
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){toast("Voice recognition is not supported in this browser.");return}
- if(recognition){recognition.stop();recognition=null;return}
- recognition=new SpeechRecognition();
- recognition.lang="en-US";
- recognition.interimResults=false;
- recognition.onstart=()=>$("voiceStatus").textContent="LISTENING...";
- recognition.onresult=e=>{
-  $("messageInput").value=e.results[0][0].transcript;
-  $("sendButton").click();
- };
- recognition.onerror=e=>toast("Voice error: "+e.error);
- recognition.onend=()=>{$("voiceStatus").textContent="VOICE SYSTEM READY";recognition=null};
- recognition.start();
-};
-
-$("newChat").onclick=()=>{
- history=[];
- $("chat").innerHTML="";
- addMessage("system","New ULTRON session initialized.");
- showPage("chat");
-};
-$("clearChat").onclick=()=>{
- if(!confirm("Clear the current conversation?"))return;
- history=[];$("chat").innerHTML="";
- addMessage("system","Conversation cleared.");
-};
-
-$("aresButton").onclick=()=>{location.href="/ares.html"};
-
-document.querySelectorAll(".nav[data-page]").forEach(button=>{
- button.onclick=()=>showPage(button.dataset.page);
-});
-
-if(sessionToken){
- const expiry=Number(sessionStorage.getItem(EXPIRY_KEY)||0);
+if(token){
+ const expiry=Number(localStorage.getItem(EXPIRY_KEY)||0);
  if(expiry>Date.now())showApp();
- else clearSession();
+ else logout();
 }
 </script>
 </body>
