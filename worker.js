@@ -118,6 +118,18 @@ export default {
 
       const lower = message.toLowerCase().trim();
 
+      // INDEPENDENT TOOLS ENGINE
+      const toolResult = runUltronTool(message);
+
+      if (toolResult !== null) {
+        return json({
+          reply: toolResult,
+          modelUsed: "ULTRON TOOLS ENGINE",
+          intelligenceMode: "tools",
+          toolsEnabled: true
+        });
+      }
+
       // PRIVATE PERSONAL MEMORY
       const MEMORY_KEY = "owner:long_term_memory";
       let memories = [];
@@ -196,7 +208,7 @@ export default {
         });
       }
 
-      // SAVE KNOWLEDGE EXPLICITLY
+      // SAVE KNOWLEDGE
       if (/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i.test(message.trim())) {
         const fact = message.trim().replace(/^(learn|save to knowledge|add to knowledge|store knowledge)\s*[:\-]?\s*/i, "").trim();
 
@@ -345,6 +357,7 @@ export default {
 You are ULTRON VP, an advanced personal AI assistant.
 
 You have your own identity, private persistent memory and an independent knowledge library.
+You also have an independent tools engine for calculations and unit conversions.
 Use supplied personal memory and knowledge only when relevant.
 Never claim that you know something from the knowledge library unless it is actually supplied.
 Do not invent memories, knowledge, facts, measurements, sources or actions.
@@ -368,7 +381,7 @@ Be confident but never arrogant.
         ? "\n\nRELEVANT PRIVATE ULTRON MEMORY:\n" + memories.slice(-30).map(m => "- " + m.text).join("\n")
         : "";
 
-      // RETRIEVE RELEVANT KNOWLEDGE AUTOMATICALLY
+      // AUTOMATIC KNOWLEDGE RETRIEVAL
       const stopWords = new Set([
         "the", "and", "for", "that", "this", "with", "from", "what",
         "when", "where", "which", "how", "why", "can", "could",
@@ -582,6 +595,7 @@ Be confident but never arrogant.
         knowledgeEnabled: true,
         knowledgeCount: knowledge.length,
         knowledgeUsed: relevantKnowledge.length,
+        toolsEnabled: true,
         vision: action === "vision"
       });
 
@@ -592,6 +606,143 @@ Be confident but never arrogant.
     }
   }
 };
+
+// INDEPENDENT TOOLS ENGINE
+function runUltronTool(input) {
+  const text = input.trim();
+
+  // CALCULATOR
+  if (/^calculate\s*:/i.test(text)) {
+    const expression = text.replace(/^calculate\s*:/i, "").trim();
+
+    if (!expression || expression.length > 150 ||
+        !/^[0-9+\-*/().%\s]+$/.test(expression)) {
+      return "Calculator accepts numbers and basic arithmetic only.";
+    }
+
+    try {
+      const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/%]/g);
+
+      if (!tokens || tokens.join("") !== expression.replace(/\s/g, "")) {
+        return "Invalid calculation.";
+      }
+
+      let pos = 0;
+
+      function primary() {
+        const token = tokens[pos++];
+
+        if (token === "(") {
+          const value = addSub();
+          if (tokens[pos++] !== ")") throw Error("Missing bracket");
+          return value;
+        }
+
+        if (token === "-") return -primary();
+        if (token === "+") return primary();
+
+        const number = Number(token);
+        if (!Number.isFinite(number)) throw Error("Invalid number");
+        return number;
+      }
+
+      function mulDiv() {
+        let value = primary();
+
+        while (["*", "/", "%"].includes(tokens[pos])) {
+          const operator = tokens[pos++];
+          const next = primary();
+
+          if (operator === "*") value *= next;
+          if (operator === "/") {
+            if (next === 0) throw Error("Division by zero");
+            value /= next;
+          }
+          if (operator === "%") {
+            if (next === 0) throw Error("Division by zero");
+            value %= next;
+          }
+        }
+
+        return value;
+      }
+
+      function addSub() {
+        let value = mulDiv();
+
+        while (tokens[pos] === "+" || tokens[pos] === "-") {
+          const operator = tokens[pos++];
+          const next = mulDiv();
+          value = operator === "+" ? value + next : value - next;
+        }
+
+        return value;
+      }
+
+      const result = addSub();
+
+      if (pos !== tokens.length || !Number.isFinite(result)) {
+        throw Error("Invalid calculation");
+      }
+
+      return "Calculation result: " + Number(result.toPrecision(12));
+    } catch {
+      return "I couldn't calculate that expression. Please check it.";
+    }
+  }
+
+  // UNIT CONVERTER
+  const match = text.match(
+    /^convert\s+(-?\d+(?:\.\d+)?)\s*(mm|cm|m|km|in|ft|kg|g|lb|lbs|c|f)\s+to\s+(mm|cm|m|km|in|ft|kg|g|lb|lbs|c|f)$/i
+  );
+
+  if (match) {
+    const value = Number(match[1]);
+    const from = match[2].toLowerCase();
+    const to = match[3].toLowerCase();
+
+    const groups = {
+      length: {
+        mm: 0.001, cm: 0.01, m: 1,
+        km: 1000, in: 0.0254, ft: 0.3048
+      },
+      weight: {
+        g: 0.001, kg: 1,
+        lb: 0.45359237, lbs: 0.45359237
+      }
+    };
+
+    for (const group of Object.values(groups)) {
+      if (group[from] !== undefined && group[to] !== undefined) {
+        const result = value * group[from] / group[to];
+        return "Conversion result: " +
+          result.toLocaleString("en-US", { maximumFractionDigits: 8 }) +
+          " " + to;
+      }
+    }
+
+    if (from === "c" && to === "f") {
+      return "Conversion result: " + (value * 9 / 5 + 32) + " °F";
+    }
+
+    if (from === "f" && to === "c") {
+      return "Conversion result: " + ((value - 32) * 5 / 9) + " °C";
+    }
+
+    return "Those units cannot be converted directly.";
+  }
+
+  // DATE AND TIME
+  if (/^(what time is it|show current time|current time|what is today's date|what is the date today)$/i.test(text)) {
+    const now = new Date();
+
+    return "Current server date and time: " +
+      now.toISOString() +
+      ". This is UTC time.";
+  }
+
+  return null;
+}
 
 function getToken(request) {
   const header = request.headers.get("Authorization") || "";
