@@ -2,357 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<title>ARES</title>
-
+<title>ARES — ULTRON VP Device Shield</title>
 <style>
 :root{
-  --bg:#050914;
-  --panel:#0b1930;
-  --line:rgba(62,190,255,.25);
-  --cyan:#35d9ff;
-  --blue:#168cff;
-  --text:#e9f7ff;
-  --muted:#8da8c3;
-  --red:#ff526c;
-  --green:#36e5a0;
+  --bg:#050914;--panel:rgba(10,23,43,.84);--card:rgba(14,32,58,.86);
+  --line:rgba(84,232,255,.24);--cyan:#54e8ff;--cyan-bright:#8ff2ff;
+  --text:#eaf8ff;--muted:#83a6c4;--green:#48f3b0;--warn:#fbbf24;--danger:#f87171;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   background:
-    radial-gradient(circle at 50% 0%,#102c50 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 18%,rgba(16,85,145,.25),transparent 46%),
+    radial-gradient(ellipse at 85% 85%,rgba(74,38,145,.14),transparent 45%),
     var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-}
-button,input{
-  font:inherit;
-}
-header{
-  padding:22px 18px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.logo{
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:5px;
-  color:var(--cyan);
-  text-shadow:0 0 18px #168cff;
-}
-.status{
-  color:var(--green);
-  font-size:11px;
-  letter-spacing:2px;
-}
-main{
-  width:min(1100px,94%);
-  margin:28px auto;
-}
-.panel{
-  background:rgba(10,25,48,.88);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  box-shadow:0 0 25px rgba(0,145,255,.08);
-}
-.login{
-  max-width:390px;
-  margin:90px auto;
-  text-align:center;
-}
-h1{
-  color:var(--cyan);
-  letter-spacing:4px;
-}
-input{
-  width:100%;
-  padding:15px;
-  margin:15px 0;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:#030b18;
-  color:white;
-  text-align:center;
-  letter-spacing:7px;
-  outline:none;
-}
-button{
-  border:1px solid var(--cyan);
-  color:var(--cyan);
-  background:rgba(20,130,210,.12);
-  padding:12px 16px;
-  border-radius:9px;
-  cursor:pointer;
-}
-button:active{transform:scale(.98)}
-.primary{
-  width:100%;
-  background:linear-gradient(90deg,#0879d8,#05b9e7);
-  color:white;
-  font-weight:bold;
-}
-.error{
-  color:var(--red);
-  min-height:20px;
-  font-size:13px;
 }
 .hidden{display:none!important}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-  margin-top:18px;
+.wrap{max-width:1160px;margin:auto;padding:18px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;border:1px solid var(--line);border-radius:16px;
+  background:rgba(5,15,30,.85);backdrop-filter:blur(14px);
 }
-.tile{
-  min-height:125px;
-  cursor:pointer;
-  text-align:left;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-weight:900;font-size:18px;color:var(--cyan-bright);
+  border:1px solid var(--cyan);background:linear-gradient(145deg,#123c65,#071323);
+  box-shadow:0 0 20px rgba(84,232,255,.25);
 }
-.tile h3{
-  color:var(--cyan);
-  margin-top:5px;
+.brand h1{margin:0;font-size:18px;letter-spacing:2.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.8px}
+.btn{
+  border:1px solid var(--line);background:#0c233b;color:var(--text);
+  border-radius:10px;padding:9px 14px;font-size:12px;font-weight:600;
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
 }
-.tile p{
-  color:var(--muted);
-  font-size:13px;
+.btn:hover{border-color:var(--cyan)}
+.btn-cyan{background:var(--cyan);color:#041524;border-color:var(--cyan)}
+.btn-danger{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.45);color:var(--danger)}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+
+.login-card{
+  max-width:410px;margin:72px auto;padding:28px;border:1px solid var(--line);
+  border-radius:18px;background:var(--panel);box-shadow:0 20px 50px rgba(0,0,0,.5);
 }
-.section{
-  margin-top:18px;
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+input,select{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#061324;color:var(--text);font-size:13px;outline:none;
 }
-.section h2{
-  font-size:17px;
-  color:var(--cyan);
+input:focus,select:focus{border-color:var(--cyan)}
+.err{color:var(--danger);font-size:12px;margin-top:10px;min-height:18px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.stat{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.stat span{font-size:11px;color:var(--muted);letter-spacing:1px}
+.stat b{display:block;font-size:26px;color:var(--cyan-bright);margin-top:4px}
+
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.tab.active{color:var(--cyan-bright);border-bottom-color:var(--cyan)}
+
+.panel{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:15px;color:var(--cyan-bright)}
+.row-card{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px;
 }
-.muted{color:var(--muted);font-size:13px}
-.device{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase}
+.b-active{background:rgba(72,243,176,.16);color:var(--green)}
+.b-revoked{background:rgba(248,113,113,.16);color:var(--danger)}
+.b-info{background:rgba(84,232,255,.16);color:var(--cyan-bright)}
+.b-warning{background:rgba(251,191,36,.16);color:var(--warn)}
+.b-critical{background:rgba(248,113,113,.22);color:var(--danger)}
+.code-box{
+  margin-top:14px;padding:16px;border:1px dashed var(--cyan);border-radius:12px;
+  text-align:center;background:#051120;
 }
-.pill{
-  color:var(--green);
-  font-size:11px;
-  border:1px solid rgba(54,229,160,.4);
-  padding:6px 9px;
-  border-radius:20px;
-}
-.back{
-  margin-bottom:15px;
-}
-@media(max-width:600px){
-  .grid{grid-template-columns:1fr}
-  .login{margin:65px auto}
-}
+.code-digits{font-family:ui-monospace,monospace;font-size:32px;letter-spacing:8px;color:var(--cyan-bright);font-weight:800}
+.policy{font-size:12px;color:var(--muted);padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(84,232,255,.06);margin-top:14px}
+.bar-wrap{height:7px;background:#051120;border-radius:999px;overflow:hidden;margin-top:4px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#1d8fe1,var(--cyan-bright))}
 </style>
 </head>
-
 <body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>ARES</h1>
+        <small>ULTRON VP · TRANSPARENT DEVICE SHIELD</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <a class="btn btn-sm" href="/">← ULTRON VP</a>
+      <button class="btn btn-sm hidden" id="refreshBtn">Refresh</button>
+      <button class="btn btn-danger btn-sm hidden" id="logoutBtn">Lock</button>
+    </div>
+  </header>
 
-<header>
-  <div class="logo">ARES</div>
-  <div class="status">● SYSTEM READY</div>
-</header>
-
-<main>
+  <div class="policy">
+    <strong>Consent &amp; Transparency Notice:</strong> ARES only supports permission-based app-usage summaries and safety alerts. No hidden surveillance, private-message extraction, contact theft, call recording, or permission bypass.
+  </div>
 
   <!-- LOGIN -->
-  <section id="loginScreen" class="panel login">
-    <h1>ARES</h1>
-    <p class="muted">SECURE ACCESS</p>
-
-    <input
-      id="pin"
-      type="password"
-      inputmode="numeric"
-      maxlength="12"
-      placeholder="ENTER ACCESS CODE"
-      autocomplete="off"
-    >
-
-    <button class="primary" id="loginButton">
-      UNLOCK ARES
-    </button>
-
-    <p class="error" id="loginError"></p>
-  </section>
-
-  <!-- DASHBOARD -->
-  <section id="dashboard" class="hidden">
-
-    <div class="panel">
-      <div class="device">
-        <div>
-          <h1>ARES CONTROL</h1>
-          <p class="muted">Family safety dashboard</p>
-        </div>
-        <span class="pill">● DASHBOARD READY</span>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="panel tile" data-section="deviceSection">
-        <h3>📱 DEVICE PAIRING</h3>
-        <p>Connect an authorized Android device.</p>
-      </div>
-
-      <div class="panel tile" data-section="appsSection">
-        <h3>📲 APP ACTIVITY</h3>
-        <p>View supported app-usage information.</p>
-      </div>
-
-      <div class="panel tile" data-section="callsSection">
-        <h3>☎ CALL ACTIVITY</h3>
-        <p>View call information only when permitted.</p>
-      </div>
-
-      <div class="panel tile" data-section="alertsSection">
-        <h3>🔔 ALERTS</h3>
-        <p>Family safety notifications.</p>
-      </div>
-    </div>
-
-    <section id="deviceSection" class="panel section hidden">
-      <button class="back" data-back>← BACK</button>
-      <h2>DEVICE PAIRING</h2>
-      <p class="muted">
-        Pair your child's Android device using the authorized
-        ARES companion application.
-      </p>
-      <div class="device">
-        <span>Android device</span>
-        <span class="pill">NOT CONNECTED</span>
-      </div>
-      <p class="muted">
-        Live pairing is not configured yet.
-      </p>
-    </section>
-
-    <section id="appsSection" class="panel section hidden">
-      <button class="back" data-back>← BACK</button>
-      <h2>APP ACTIVITY</h2>
-      <p class="muted">
-        Supported app usage can be displayed after the Android
-        companion app is installed and the required usage-access
-        permission is granted.
-      </p>
-      <p>WhatsApp — Awaiting device connection</p>
-      <p>Instagram — Awaiting device connection</p>
-      <p>Other applications — Awaiting device connection</p>
-    </section>
-
-    <section id="callsSection" class="panel section hidden">
-      <button class="back" data-back>← BACK</button>
-      <h2>CALL ACTIVITY</h2>
-      <p class="muted">
-        Call-log information requires an authorized Android app,
-        appropriate permission and compliance with applicable
-        platform rules.
-      </p>
-      <p>Call activity — Not connected</p>
-    </section>
-
-    <section id="alertsSection" class="panel section hidden">
-      <button class="back" data-back>← BACK</button>
-      <h2>ALERTS</h2>
-      <p class="muted">
-        Safety alerts will appear here after the companion app
-        and notification service are configured.
-      </p>
-      <p>No alerts received.</p>
-    </section>
-
-    <div class="section">
-      <button id="lockButton">🔒 LOCK ARES</button>
-    </div>
-
-  </section>
-</main>
-
-<script>
-const loginScreen = document.getElementById("loginScreen");
-const dashboard = document.getElementById("dashboard");
-const pinInput = document.getElementById("pin");
-const loginError = document.getElementById("loginError");
-
-async function unlockARES(){
-  const pin = pinInput.value.trim();
-  loginError.textContent = "";
-
-  if(!pin){
-    loginError.textContent = "Enter your access code.";
-    return;
-  }
-
-  const button = document.getElementById("loginButton");
-  button.disabled = true;
-  button.textContent = "VERIFYING...";
-
-  try{
-    const response = await fetch("/api/ares/verify",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({pin})
-    });
-
-    const result = await response.json();
-
-    if(!response.ok || result.authorized !== true){
-      loginError.textContent = result.error || "Access denied.";
-      pinInput.value = "";
-      return;
-    }
-
-    loginScreen.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-
-  }catch(error){
-    loginError.textContent = "Connection error. Try again.";
-  }finally{
-    button.disabled = false;
-    button.textContent = "UNLOCK ARES";
-  }
-}
-
-document.getElementById("loginButton")
-  .addEventListener("click",unlockARES);
-
-pinInput.addEventListener("keydown",event=>{
-  if(event.key==="Enter") unlockARES();
-});
-
-function hideSections(){
-  document.querySelectorAll(".section")
-    .forEach(section=>section.classList.add("hidden"));
-}
-
-document.querySelectorAll(".tile").forEach(tile=>{
-  tile.addEventListener("click",()=>{
-    hideSections();
-    document.getElementById(tile.dataset.section)
-      .classList.remove("hidden");
-  });
-});
-
-document.querySelectorAll("[data-back]").forEach(button=>{
-  button.addEventListener("click",hideSections);
-});
-
-document.getElementById("lockButton").addEventListener("click",()=>{
-  hideSections();
-  dashboard.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  pinInput.value="";
-  loginError.textContent="";
-});
-</script>
-
-</body>
-</html>
+  <section id="loginView" class="login-card">
+    <h2 style="margin:0 0 6px;color:var(--cyan-bright)">ARES PIN Unlock</h2>
+    <div style="font-size:12px;color:var(--muted)">Authenticate to manage paired Android devices, usage summaries, and alerts.</div>
+    <form id="loginForm">
+      <label for="pinInput">Administrator PIN</label>
+      <input id="pinInput" type="password" input
