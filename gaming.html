@@ -90,7 +90,7 @@ footer{text-align:center;padding:25px;color:#527c91;font-size:10px;letter-spacin
 <section class="panel">
 <h2>04 / DEVICE CONTROL ACCESS</h2>
 <p>Open iPhone accessibility settings to configure Apple's Voice Control. This can help you operate supported on-screen controls using your voice.</p>
-<button style="width:100%" onclick="location.href='App-prefs:root=ACCESSIBILITY&path=VOICECONTROL'">OPEN VOICE CONTROL SETTINGS</button>
+<button style="width:100%" onclick="showVoiceControlHelp()">OPEN VOICE CONTROL SETTINGS</button>
 <br><br>
 <button style="width:100%" onclick="openShortcuts()">OPEN APPLE SHORTCUTS</button>
 <p class="notice">iPhone Safari cannot grant this webpage unrestricted access to another app's live screen or automatically tap game controls. This page uses screenshots you select for analysis.</p>
@@ -173,6 +173,15 @@ function openVoice(){
 function stopVoice(){if("speechSynthesis" in window)speechSynthesis.cancel()}
 function clearOutput(){stopVoice();document.getElementById("output").textContent="SYSTEM READY."}
 function openShortcuts(){location.href="shortcuts://"}
+function showVoiceControlHelp() {
+ alert(
+  "To access Voice Control:\n\n" +
+  "1. Open iPhone Settings.\n" +
+  "2. Select Accessibility.\n" +
+  "3. Select Voice Control.\n" +
+  "4. Turn Voice Control ON."
+ );
+}
 </script>
 </body>
 </html>
