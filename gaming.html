@@ -106,9 +106,19 @@ let selectedMime="image/jpeg";
 
 document.getElementById("screenFile").addEventListener("change",async e=>{
  const file=e.target.files[0];
+
+ selectedImage="";
+ document.getElementById("preview").style.display="none";
+
  if(!file)return;
- if(!file.type.startsWith("image/")){alert("Please select an image.");return}
- if(file.size>4*1024*1024){alert("Please choose an image under 4 MB.");return}
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  return;
+ }
+ if(file.size>4*1024*1024){
+  alert("Please choose an image under 4 MB.");
+  return;
+ }
  selectedMime=file.type;
  selectedImage=await new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -141,7 +151,12 @@ async function analyseScreen(){
    })
   });
   const data=await response.json();
+
   if(!response.ok)throw new Error(data.error||"Server request failed");
+
+  if(!data || typeof data!=="object"){
+   throw new Error("Invalid server response");
+  }
   output.textContent=data.reply||"No analysis was returned.";
   speak(output.textContent);
  }catch(error){
