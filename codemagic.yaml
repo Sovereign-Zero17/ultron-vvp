@@ -11,7 +11,7 @@ workflows:
       - name: Install XcodeGen
         script: |
           set -euo pipefail
-          brew install xcodegen
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
 
       - name: Verify iOS project files
         script: |
@@ -22,7 +22,7 @@ workflows:
           echo "Project directory:"
           pwd
           echo "Swift source files:"
-          find . -maxdepth 2 -name "*.swift" -print
+          find . -maxdepth 3 -name "*.swift" -print
 
       - name: Generate Xcode project
         script: |
