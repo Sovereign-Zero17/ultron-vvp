@@ -13,6 +13,8 @@ targets:
       - path: .
         excludes:
           - BroadcastExtension
+          - project.yml
+          - README.md
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ultronvp.app
