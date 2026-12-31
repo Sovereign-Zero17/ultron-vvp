@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 
 private let ULTRON_API = "https://ultron-vvp-app.8n6ybvj2ck.workers.dev/.netlify/functions/ultron-ai"
+private let ULTRON_APP_GROUP = "group.com.ultronvp.shared"
 
 @main
 struct UltronApp: App {
@@ -118,6 +119,23 @@ struct ContentView: View {
                         .foregroundColor(.white)
                         .disabled(isSending)
 
+                    // Screen Vision button
+                    Button {
+                        Task {
+                            await analyzeScreen()
+                        }
+                    } label: {
+                        Image(systemName: "viewfinder")
+                            .font(.system(size: 18))
+                            .foregroundColor(.black)
+                            .padding(13)
+                            .background(Color.green)
+                            .clipShape(Circle())
+                    }
+                    .disabled(isSending)
+                    .opacity(isSending ? 0.5 : 1)
+
+                    // Existing normal chat button
                     Button {
                         Task {
                             await sendMessage()
@@ -231,6 +249,129 @@ struct ContentView: View {
             status = "CONNECTION ERROR"
             messages.append(
                 ChatLine(role: "model", text: "I couldn't connect to my AI brain. \(error.localizedDescription)")
+            )
+        }
+    }
+
+    // Reads the latest screen frame saved by the Broadcast Extension.
+    private func readLatestScreenFrame() throws -> Data {
+        guard let containerURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: ULTRON_APP_GROUP
+        ) else {
+            throw NSError(
+                domain: "ULTRON",
+                code: 1001,
+                userInfo: [NSLocalizedDescriptionKey: "App Group container unavailable. Check App Group entitlements."]
+            )
+        }
+
+        let frameURL = containerURL.appendingPathComponent("latest_frame.jpg")
+
+        guard FileManager.default.fileExists(atPath: frameURL.path) else {
+            throw NSError(
+                domain: "ULTRON",
+                code: 1002,
+                userInfo: [NSLocalizedDescriptionKey: "No screen frame found. Start the ULTRON screen broadcast first."]
+            )
+        }
+
+        let imageData = try Data(contentsOf: frameURL)
+
+        guard !imageData.isEmpty else {
+            throw NSError(
+                domain: "ULTRON",
+                code: 1003,
+                userInfo: [NSLocalizedDescriptionKey: "The saved screen image is empty. Please try again."]
+            )
+        }
+
+        return imageData
+    }
+
+    // Sends the latest screen image to the existing Cloudflare Vision endpoint.
+    @MainActor
+    private func analyzeScreen() async {
+        let typedQuestion = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let question = typedQuestion.isEmpty
+            ? "Describe what is visible on my screen and help me understand it."
+            : typedQuestion
+
+        message = ""
+        messages.append(ChatLine(role: "user", text: "Screen analysis: \(question)"))
+        isSending = true
+        status = "CAPTURING SCREEN..."
+
+        defer {
+            isSending = false
+        }
+
+        do {
+            let imageData = try readLatestScreenFrame()
+            let base64Image = imageData.base64EncodedString()
+
+            guard let url = URL(string: ULTRON_API) else {
+                throw URLError(.badURL)
+            }
+
+            status = "ANALYZING SCREEN..."
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.timeoutInterval = 90
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+            let body: [String: Any] = [
+                "action": "vision",
+                "message": question,
+                "image": base64Image,
+                "mimeType": "image/jpeg",
+                "screenContext": "This image was captured from the iPhone screen using the ULTRON VP ReplayKit broadcast.",
+                "history": history
+            ]
+
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw URLError(.badServerResponse)
+            }
+
+            guard (200...299).contains(httpResponse.statusCode) else {
+                let serverError = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+                let detail = serverError?["error"] as? String ?? "Server error \(httpResponse.statusCode)"
+
+                throw NSError(
+                    domain: "ULTRON",
+                    code: httpResponse.statusCode,
+                    userInfo: [NSLocalizedDescriptionKey: detail]
+                )
+            }
+
+            guard let result = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let reply = result["reply"] as? String else {
+                throw URLError(.cannotParseResponse)
+            }
+
+            messages.append(ChatLine(role: "model", text: reply))
+
+            history.append(["role": "user", "text": question])
+            history.append(["role": "model", "text": reply])
+
+            if history.count > 40 {
+                history.removeFirst(history.count - 40)
+            }
+
+            status = "SYSTEM ONLINE"
+
+            if voiceEnabled {
+                speak(reply)
+            }
+
+        } catch {
+            status = "VISION ERROR"
+            messages.append(
+                ChatLine(role: "model", text: "Screen analysis failed. \(error.localizedDescription)")
             )
         }
     }
